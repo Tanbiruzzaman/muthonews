@@ -7,7 +7,7 @@ export default config({
   },
   ui: {
     brand: {
-      name: "Astro News",
+      name: "Mutho News",
     },
     navigation: ["---", "articles", "---", "authors", "categories"],
   },

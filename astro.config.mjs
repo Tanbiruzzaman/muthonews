@@ -21,7 +21,7 @@ if (RUN_KEYSTATIC === "true") {
 
 // https://astro.build/config
 export default defineConfig({
-  site: SITE.url,
+  site: "https://muthonews.com",
   base: SITE.basePath,
   markdown: {
     remarkPlugins: [readingTime, modifiedTime],
