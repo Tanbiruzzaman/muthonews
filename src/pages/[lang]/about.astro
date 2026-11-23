@@ -1,0 +1,6 @@
+---
+import BaseLayout from "@/layouts/base.astro"; import ContentLayout from "@/layouts/content.astro"; import { getEntry, render } from "astro:content"; import type { Language } from "@/lib/utils/localizedArticle";
+export function getStaticPaths() { return ["bn", "en"].map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Language; const entry = await getEntry("views", "about"); if (!entry) throw new Error("About view missing"); const { Content } = await render(entry);
+---
+<BaseLayout entry={entry} language={lang}><ContentLayout><h1 class="text-3xl font-bold">{lang === "bn" ? "আমাদের সম্পর্কে" : entry.data.title}</h1><Content /></ContentLayout></BaseLayout>

@@ -1,6 +1,8 @@
 ---
 import Menu from "@/assets/svgs/menu.astro";
 import { NAVIGATION_LINKS, OTHER_LINKS } from "@/lib/config";
+import { languageFromPath, localizedPath } from "@/lib/utils/localizedArticle";
+const language = languageFromPath(Astro.url.pathname);
 ---
 
 <div class="dropdown">
@@ -17,8 +19,8 @@ import { NAVIGATION_LINKS, OTHER_LINKS } from "@/lib/config";
     tabindex="0"
     class="menu dropdown-content z-50 bg-base-100 rounded-box w-56 shadow"
   >
-    <li><a href="/" aria-label="Homepage">Home</a></li>
-    <li><a href="/articles" aria-label="Articles Page">Articles</a></li>
+    <li><a href={localizedPath("/", language)} aria-label="Homepage">{language === "bn" ? "হোম" : "Home"}</a></li>
+    <li><a href={localizedPath("/articles", language)} aria-label="Articles Page">{language === "bn" ? "সংবাদ" : "Articles"}</a></li>
 
     <li>
       <details>
@@ -27,7 +29,7 @@ import { NAVIGATION_LINKS, OTHER_LINKS } from "@/lib/config";
           {
             NAVIGATION_LINKS.map(({ href, text, target }) => (
               <li>
-                <a href={href} target={target ?? "_self"} aria-label={text}>
+                <a href={localizedPath(href, language)} target={target ?? "_self"} aria-label={text}>
                   {text}
                 </a>
               </li>
@@ -44,7 +46,7 @@ import { NAVIGATION_LINKS, OTHER_LINKS } from "@/lib/config";
           {
             OTHER_LINKS.map(({ href, text, target }) => (
               <li>
-                <a href={href} target={target ?? "_self"} aria-label={text}>
+                <a href={href.startsWith("http") ? href : localizedPath(href, language)} target={target ?? "_self"} aria-label={text}>
                   {text}
                 </a>
               </li>

@@ -2,15 +2,17 @@
 import NewsCard from "@/components/cards/newsCard.astro";
 import HeaderSection from "./headerSection.astro";
 import { articlesHandler } from "@/lib/handlers/articles";
+import { languageFromPath, localizedPath } from "@/lib/utils/localizedArticle";
+const language = languageFromPath(Astro.url.pathname);
 
 const articles = articlesHandler.allArticles();
 ---
 
 <section class="container pt-12 pb-0 space-y-4" data-pagefind-ignore="all">
   <HeaderSection
-    title="Latest News"
-    link_title="View all"
-    link_url="/articles"
+    title={language === "bn" ? "সর্বশেষ সংবাদ" : "Latest News"}
+    link_title={language === "bn" ? "সব দেখুন" : "View all"}
+    link_url={localizedPath("/articles", language)}
   />
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 gap-y-6 md:grid-rows-2">
     {

@@ -2,6 +2,8 @@
 import { NAVIGATION_LINKS, SOCIAL_LINKS, OTHER_LINKS } from "@/lib/config";
 import Hashtag from "@/assets/svgs/hashtag.astro";
 import Icon from "../bases/icon.astro";
+import { languageFromPath, localizedPath } from "@/lib/utils/localizedArticle";
+const language = languageFromPath(Astro.url.pathname);
 ---
 
 <footer
@@ -20,11 +22,11 @@ import Icon from "../bases/icon.astro";
       <nav
         class="flex flex-col gap-4 lg:flex-row lg:flex-wrap text-base lg:text-sm font-semibold"
       >
-        <a href="/" class="link link-hover">Home</a>
-        <a href="/articles" class="link link-hover">Articles</a>
+        <a href={localizedPath("/", language)} class="link link-hover">{language === "bn" ? "হোম" : "Home"}</a>
+        <a href={localizedPath("/articles", language)} class="link link-hover">{language === "bn" ? "সংবাদ" : "Articles"}</a>
         {
           NAVIGATION_LINKS.map(({ href, text, target }) => (
-            <a href={href} class="link link-hover" target={target ?? "_self"}>
+            <a href={localizedPath(href, language)} class="link link-hover" target={target ?? "_self"}>
               {text}
             </a>
           ))
@@ -58,7 +60,7 @@ import Icon from "../bases/icon.astro";
       <nav class="flex flex-wrap gap-4 text-xs mt-2">
         {
           OTHER_LINKS.map(({ href, text, target }) => (
-            <a href={href} class="link link-hover" target={target ?? "_self"}>
+            <a href={href.startsWith("http") ? href : localizedPath(href, language)} class="link link-hover" target={target ?? "_self"}>
               {text}
             </a>
           ))

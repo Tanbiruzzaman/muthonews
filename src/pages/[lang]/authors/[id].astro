@@ -1,0 +1,6 @@
+---
+import BaseLayout from "@/layouts/base.astro"; import { getEntry } from "astro:content"; import { authorsHandler } from "@/lib/handlers/authors"; import { articlesHandler } from "@/lib/handlers/articles"; import WideCard from "@/components/cards/wideCard.astro"; import type { Language } from "@/lib/utils/localizedArticle";
+export function getStaticPaths() { return ["bn", "en"].flatMap((lang) => authorsHandler.allAuthors().map((a) => ({ params: { lang, id: a.id } }))); }
+const lang = Astro.params.lang as Language; const author = authorsHandler.findAuthor(Astro.params.id!); const entry = await getEntry("views", "author"); if (!entry) throw new Error("Author view missing"); const articles = articlesHandler.allArticles().filter((a) => a.data.authors.some((x) => x.id === author.id));
+---
+<BaseLayout entry={entry} language={lang}><section class="container py-8"><div class="flex items-center gap-4 mb-8"><img src={author.data.avatar.src} alt={author.data.name} class="w-20 h-20 rounded-full"/><div><h1 class="text-3xl font-bold">{author.data.name}</h1><p>{author.data.job}</p><p>{author.data.bio}</p></div></div><ul class="flex flex-col gap-4">{articles.map((article, i) => <WideCard article={article} isLast={i === articles.length - 1} />)}</ul></section></BaseLayout>

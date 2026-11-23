@@ -1,0 +1,12 @@
+---
+import BaseLayout from "@/layouts/base.astro";
+import { getEntry } from "astro:content";
+import { articlesHandler } from "@/lib/handlers/articles";
+import { categoriesHandler } from "@/lib/handlers/categories";
+import WideCard from "@/components/cards/wideCard.astro";
+import { localizedCategoryTitle, type Language } from "@/lib/utils/localizedArticle";
+export function getStaticPaths() { return ["bn", "en"].flatMap((lang) => categoriesHandler.allCategories().map((c) => ({ params: { lang, category: c.id } }))); }
+const lang = Astro.params.lang as Language; const category = categoriesHandler.oneCategory(Astro.params.category!); const entry = await getEntry("views", "articles"); if (!entry) throw new Error("Articles view missing");
+const articles = articlesHandler.allArticles().filter((a) => a.data.category.id === category.id);
+---
+<BaseLayout entry={entry} language={lang}><section class="container py-8"><h1 class="text-3xl font-bold mb-6">{localizedCategoryTitle(category, lang)}</h1><ul class="flex flex-col gap-4">{articles.map((article, i) => <WideCard article={article} isLast={i === articles.length - 1} />)}</ul></section></BaseLayout>

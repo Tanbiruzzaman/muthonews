@@ -1,0 +1,6 @@
+---
+import BaseLayout from "@/layouts/base.astro"; import { getEntry } from "astro:content"; import type { Language } from "@/lib/utils/localizedArticle";
+export function getStaticPaths() { return ["bn", "en"].map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Language; const entry = await getEntry("views", "error404"); if (!entry) throw new Error("404 view missing"); const [hero] = entry.data.blocks;
+---
+<BaseLayout entry={entry} language={lang}><section class="container flex flex-col items-center py-20"><h1 class="text-4xl">{lang === "bn" ? "পৃষ্ঠা খুঁজে পাওয়া যায়নি" : hero.title}</h1><p>{lang === "bn" ? "আপনার চাওয়া পাতাটি পাওয়া যায়নি।" : hero.description}</p><a class="btn mt-6" href={`/${lang}/`}>{lang === "bn" ? "হোমে ফিরুন" : "Return to Home"}</a></section></BaseLayout>

@@ -5,6 +5,7 @@ import defaultImage from "@/assets/images/default-image.jpg";
 import type { ArticleMeta, Meta } from "@/lib/types";
 import { capitalizeFirstLetter } from "@/lib/utils/letter";
 import { normalizeDate } from "@/lib/utils/date";
+import { localizedArticle, type Language } from "@/lib/utils/localizedArticle";
 
 type GetMetaCollection = CollectionEntry<"articles" | "views">;
 
@@ -12,10 +13,11 @@ const renderCache = new Map<string, any>();
 
 export const getMeta = async (
   collection: GetMetaCollection,
-  category?: string
+  category?: string,
+  language: Language = "en"
 ): Promise<Meta | ArticleMeta> => {
   try {
-    const collectionId = `${collection.collection}-${collection.id}`;
+      const collectionId = `${collection.collection}-${collection.id}-${language}`;
 
     if (collection.collection === "articles") {
 
@@ -24,14 +26,15 @@ export const getMeta = async (
       }
 
       const { remarkPluginFrontmatter } = await render(collection);
-      const authors = authorsHandler.getAuthors(collection.data.authors);
+      const localized = localizedArticle(collection, language);
+      const authors = authorsHandler.getAuthors(localized.authors);
 
       const meta: ArticleMeta = {
-        title: `${capitalizeFirstLetter(collection.data.title)} - ${SITE.title}`,
-        metaTitle: capitalizeFirstLetter(collection.data.title),
-        description: collection.data.description,
-        ogImage: collection.data.cover.src,
-        ogImageAlt: collection.data.covert_alt || collection.data.title,
+        title: `${capitalizeFirstLetter(localized.title)} - ${SITE.title}`,
+        metaTitle: capitalizeFirstLetter(localized.title),
+        description: localized.description,
+        ogImage: localized.image.src,
+        ogImageAlt: collection.data.covert_alt || localized.title,
         publishedTime: normalizeDate(collection.data.publishedTime),
         lastModified: remarkPluginFrontmatter.lastModified,
         authors: authors.map((author) => ({

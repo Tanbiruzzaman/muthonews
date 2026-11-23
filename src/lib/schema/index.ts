@@ -3,6 +3,16 @@ import type { ImageFunction } from "astro:content";
 
 export const articleSchema = (image: ImageFunction) =>
   z.object({
+    defaultLanguage: z.enum(["bn", "en"]).default("en"),
+    bn: z.object({
+      title: z.string().optional(), description: z.string().optional(), content: z.string().optional(),
+      category: reference("categories").optional(), image: image().optional(), tags: z.array(z.string()).optional(), authors: z.array(reference("authors")).optional(),
+    }).optional(),
+    en: z.object({
+      title: z.string().optional(), description: z.string().optional(), content: z.string().optional(),
+      category: reference("categories").optional(), image: image().optional(), tags: z.array(z.string()).optional(), authors: z.array(reference("authors")).optional(),
+    }).optional(),
+    tags: z.array(z.string()).optional(),
     isDraft: z.boolean().default(false),
     isMainHeadline: z.boolean().default(false),
     isSubHeadline: z.boolean().default(false),
@@ -23,6 +33,8 @@ export const viewSchema = z.object({
 
 export const categorySchema = z.object({
   title: z.string(),
+  titleBn: z.string().optional(),
+  titleEn: z.string().optional(),
   path: z
     .string()
     .regex(

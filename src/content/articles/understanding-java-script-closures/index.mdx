@@ -10,6 +10,23 @@ publishedTime: 2024-11-11T00:00:00.000Z
 authors:
   - ahmed-khan
   - jane-doe
+defaultLanguage: en
+bn:
+  title: "জাভাস্ক্রিপ্ট Closure বোঝা"
+  description: "Closure কীভাবে বাইরের scope-এর ভেরিয়েবল ধরে রাখে এবং বাস্তব কোডে কেন এটি কাজে লাগে তা জানুন।"
+  content: "Closure হলো একটি ফাংশনের সঙ্গে তার তৈরি হওয়া lexical scope-এর সংযোগ। ফলে বাইরের ফাংশন শেষ হলেও ভেতরের ফাংশন সেই scope-এর ভেরিয়েবল ব্যবহার করতে পারে।\n\n## কীভাবে কাজ করে\nএকটি inner function তার outer function-এর ভেরিয়েবল মনে রাখে। এই আচরণ callback, factory function এবং private state তৈরিতে কাজে লাগে।\n\n## ব্যবহারিক উদাহরণ\nফাংশন থেকে আরেকটি ফাংশন ফেরত দিয়ে প্রত্যেকবার আলাদা state রাখা যায়।\n\n## সতর্কতা\nঅপ্রয়োজনীয়ভাবে বড় object ধরে রাখলে memory ব্যবহারে প্রভাব পড়তে পারে।"
+  category: programming
+  image: "@assets/images/articles/understanding-java-script-closures/cover.avif"
+  tags: ["programming"]
+  authors: [ahmed-khan, jane-doe]
+en:
+  title: "Understanding JavaScript Closures"
+  description: "An in-depth look at closures in JavaScript and their applications."
+  content: "Closures are a fundamental concept in JavaScript that allow functions to access variables from their outer scope. This article explains closures, their practical uses, and common pitfalls.\n\n## What Are Closures?\n\nA closure is the combination of a function bundled together with references to its surrounding state.\n\n```js\nfunction outerFunction(outerVariable) {\n    return function innerFunction(innerVariable) {\n        console.log(`Outer Variable: ${outerVariable}`);\n        console.log(`Inner Variable: ${innerVariable}`);\n    };\n}\n\nconst closureExample = outerFunction(\"I am from outerFunction\");\n\n// Calling the inner function with the closure\nclosureExample(\"I am from innerFunction\");\n\n```"
+  category: programming
+  image: "@assets/images/articles/understanding-java-script-closures/cover.avif"
+  tags: ["programming"]
+  authors: [ahmed-khan, jane-doe]
 ---
 Closures are a fundamental concept in JavaScript that allow functions to access variables from their outer scope. This article explains closures, their practical uses, and common pitfalls.
 

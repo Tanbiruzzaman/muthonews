@@ -10,6 +10,8 @@ export const categoriesKs = collection({
       label: "Title",
       description: "The title of the category.",
     }),
+    titleBn: fields.text({ label: "Bengali title" }),
+    titleEn: fields.text({ label: "English title" }),
     path: fields.text({
       label: "Path",
       description: "The path of the category.",

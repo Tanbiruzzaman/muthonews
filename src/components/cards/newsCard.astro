@@ -4,6 +4,7 @@ import Divider from "../bases/divider.astro";
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { categoriesHandler } from "@/lib/handlers/categories";
+import { languageFromPath, localizedArticle, localizedCategoryTitle } from "@/lib/utils/localizedArticle";
 
 type Props = {
   article: CollectionEntry<"articles">;
@@ -13,7 +14,9 @@ type Props = {
 const { article, index } = Astro.props;
 
 const { remarkPluginFrontmatter } = await render(article);
-const category = categoriesHandler.oneCategory(article.data.category.id);
+const language = languageFromPath(Astro.url.pathname);
+const localized = localizedArticle(article, language);
+const category = categoriesHandler.oneCategory(localized.category.id);
 ---
 
 <article
@@ -21,10 +24,8 @@ const category = categoriesHandler.oneCategory(article.data.category.id);
 >
   <div class="aspect-video overflow-hidden rounded-md">
     <Image
-      src={article.data.cover}
-      alt={article.data.covert_alt
-        ? article.data.covert_alt
-        : article.data.title}
+      src={localized.image}
+      alt={localized.title}
       loading={index < 3 ? "eager" : "lazy"}
       layout="constrained"
       class="w-full h-full object-cover"
@@ -34,17 +35,17 @@ const category = categoriesHandler.oneCategory(article.data.category.id);
     <h3
       class="text-xl font-serif font-semibold lg:group-hover:underline line-clamp-2"
     >
-      <a href={`/articles/${article.id}`}>
+      <a href={`/${language}/articles/${article.id}`}>
         <span class="absolute inset-0 z-10 pointer-events-none"></span>
-        {article.data.title}
+        {localized.title}
       </a>
     </h3>
     <p class="text-sm text-base-content/80 line-clamp-3 text-pretty lg:mb-auto">
-      {article.data.description}
+      {localized.description}
     </p>
     <div class="flex items-center text-xs text-base-content/80 mt-2">
       <span class="text-xs text-primary dark:text-secondary"
-        >{category.data.title}</span
+        >{localizedCategoryTitle(category, language)}</span
       >
       <Divider />
       <span class="text-xs text-base-content/80"

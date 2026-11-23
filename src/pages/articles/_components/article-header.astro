@@ -9,16 +9,21 @@ import Divider from "@/components/bases/divider.astro";
 import { categoriesHandler } from "@/lib/handlers/categories";
 import { authorsHandler } from "@/lib/handlers/authors";
 import Share from "@/components/elements/share.astro";
+import { localizedArticle, localizedCategoryTitle, type Language } from "@/lib/utils/localizedArticle";
 
 type Props = {
   article: CollectionEntry<"articles">;
   readingTime: string;
+  language?: Language;
+  localized?: ReturnType<typeof localizedArticle>;
 };
 
 const { article, readingTime } = Astro.props;
+const localized = Astro.props.localized ?? localizedArticle(article, Astro.url.pathname.startsWith("/bn/") ? "bn" : "en");
 
-const category = categoriesHandler.oneCategory(article.data.category.id);
-const authors = authorsHandler.getAuthors(article.data.authors);
+const category = categoriesHandler.oneCategory(localized.category.id);
+const authors = authorsHandler.getAuthors(localized.authors);
+const language = Astro.url.pathname.startsWith("/bn/") ? "bn" : "en";
 ---
 
 <section
@@ -28,8 +33,8 @@ const authors = authorsHandler.getAuthors(article.data.authors);
     class="container px-0 max-w-5xl lg:mt-4 overflow-hidden aspect-[20/9] lg:rounded-md"
   >
     <Picture
-      src={article.data.cover}
-      alt="article"
+      src={localized.image}
+      alt={localized.title}
       layout="full-width"
       loading={"eager"}
       formats={["avif", "webp"]}
@@ -38,20 +43,20 @@ const authors = authorsHandler.getAuthors(article.data.authors);
   </div>
   <div class="container my-4 max-w-5xl lg:hidden flex items-center gap-2">
     <ResourcesAdd size="16" />
-    <a href={`/categories/${category.data.path}`} class="a-01 font-semibold"
-      >{category.data.title}</a
+    <a href={`/${language}/categories/${category.data.path}`} class="a-01 font-semibold"
+      >{localizedCategoryTitle(category, language)}</a
     >
   </div>
   <div class="container max-w-5xl">
     <h1 class="text-3xl lg:text-4xl font-bold text-left text-pretty">
-      {article.data.title}
+      {localized.title}
     </h1>
     <div class="flex flex-col gap-4 items-start mt-2 lg:mt-6 text-sm">
       <div class="text-base-content/70 flex items-center gap-2">
         <span class="hidden lg:flex items-center gap-1">
           <ResourcesAdd size="15" />
-          <a href={`/categories/${category.id}`} class="a-01 font-semibold"
-            >{category.data.title}</a
+          <a href={`/${language}/categories/${category.id}`} class="a-01 font-semibold"
+            >{localizedCategoryTitle(category, language)}</a
           >
         </span>
         <Divider responsive />
@@ -85,7 +90,7 @@ const authors = authorsHandler.getAuthors(article.data.authors);
             authors.map((author) => (
               <div class="flex items-center gap-2">
                 <a
-                  href={`/authors/${author.id}`}
+                  href={`/${language}/authors/${author.id}`}
                   class="flex items-center gap-2"
                 >
                   <div class="avatar">
@@ -108,7 +113,7 @@ const authors = authorsHandler.getAuthors(article.data.authors);
             ))
           }
         </div>
-        <Share text={article.data.title} />
+        <Share text={localized.title} />
       </div>
     </div>
   </div>

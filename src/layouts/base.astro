@@ -8,15 +8,16 @@ import { getMeta } from "@/lib/utils/getMeta";
 
 type Props = {
   entry: Entry;
+  language?: "bn" | "en";
 };
 
-const { entry } = Astro.props;
+const { entry, language = Astro.url.pathname.startsWith("/bn/") ? "bn" : "en" } = Astro.props;
 
-const meta = await getMeta(entry);
+const meta = await getMeta(entry, undefined, language);
 ---
 
 <!doctype html>
-<html lang={SITE.locale} dir={SITE.dir}>
+<html lang={language === "bn" ? "bn-BD" : SITE.locale} dir={language === "bn" ? "ltr" : SITE.dir}>
   <Head meta={meta} />
   <body class="flex flex-col">
     <Header />

@@ -1,11 +1,13 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import { languageFromPath } from "@/lib/utils/localizedArticle";
 type Props = {
   author: CollectionEntry<"authors">;
 };
 
 const { author } = Astro.props;
+const language = languageFromPath(Astro.url.pathname);
 ---
 
 <li class="group relative isolate mx-auto w-full">
@@ -20,7 +22,7 @@ const { author } = Astro.props;
   />
   <div class="flex flex-col gap-0.5 mt-2">
     <h3 class="text-base font-semibold group-hover:underline">
-      <a href={`/authors/${author.id}`}>
+      <a href={`/${language}/authors/${author.id}`}>
         <span class="absolute inset-0 z-10 pointer-events-none"></span>
         {author.data.name}
       </a>
