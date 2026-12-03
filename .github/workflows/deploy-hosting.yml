@@ -1,0 +1,116 @@
+name: Deploy to Hosting.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosting-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm 9
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @muthonews/api prisma:generate
+
+      - name: Build API, Newsroom, and Web
+        run: pnpm build:all
+        env:
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+
+      - name: Assemble production packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .deploy/api .deploy/newsroom .deploy/web
+          pnpm --filter @muthonews/api deploy --prod "$GITHUB_WORKSPACE/.deploy/api"
+          pnpm --filter @muthonews/newsroom deploy --prod "$GITHUB_WORKSPACE/.deploy/newsroom"
+          rm -rf .deploy/api/uploads .deploy/api/src .deploy/api/test .deploy/api/prisma
+          rm -rf .deploy/newsroom/src .deploy/newsroom/public
+          mkdir -p .deploy/api/prisma .deploy/newsroom/dist
+          cp -a apps/api/dist/. .deploy/api/dist/
+          cp -a apps/api/prisma/schema.prisma apps/api/prisma/migrations .deploy/api/prisma/
+          cp -a apps/newsroom/dist/. .deploy/newsroom/dist/
+          cp apps/newsroom/server.js .deploy/newsroom/server.js
+          cp -a apps/web/dist/. .deploy/web/
+          printf '%s\n' "$GITHUB_SHA" > .deploy/api/BUILD_ID
+          printf '%s\n' "$GITHUB_SHA" > .deploy/newsroom/BUILD_ID
+          printf '%s\n' "$GITHUB_SHA" > .deploy/web/BUILD_ID
+          test -f .deploy/api/dist/server.js
+          test -f .deploy/newsroom/server.js
+          test -f .deploy/newsroom/dist/index.html
+          test -f .deploy/web/index.html
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTING_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.HOSTING_KNOWN_HOSTS }}
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          test -n "$SSH_KNOWN_HOSTS"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Upload production files over SSH
+        env:
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+          HOSTING_USER: ${{ secrets.HOSTING_USER }}
+          SSH_PORT: ${{ secrets.HOSTING_SSH_PORT || '22' }}
+          API_PATH: ${{ secrets.HOSTING_API_PATH }}
+          NEWSROOM_PATH: ${{ secrets.HOSTING_NEWSROOM_PATH }}
+          WEB_PATH: ${{ secrets.HOSTING_WEB_PATH }}
+        run: |
+          set -euo pipefail
+          for path in "$API_PATH" "$NEWSROOM_PATH" "$WEB_PATH"; do
+            [[ "$path" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "Deployment paths must be absolute and contain only letters, numbers, dots, underscores, hyphens, and slashes" >&2; exit 1; }
+          done
+          ssh -p "$SSH_PORT" "$HOSTING_USER@$HOSTING_HOST" \
+            "mkdir -p '$API_PATH' '$NEWSROOM_PATH' '$WEB_PATH'"
+          rsync -az --omit-dir-times -e "ssh -p $SSH_PORT" \
+            --exclude='.env' --exclude='uploads/' --exclude='media/' --exclude='data/' \
+            .deploy/api/ "$HOSTING_USER@$HOSTING_HOST:$API_PATH/"
+          rsync -az --omit-dir-times -e "ssh -p $SSH_PORT" \
+            --exclude='.env' --exclude='uploads/' --exclude='media/' --exclude='data/' \
+            .deploy/newsroom/ "$HOSTING_USER@$HOSTING_HOST:$NEWSROOM_PATH/"
+          rsync -az --omit-dir-times -e "ssh -p $SSH_PORT" \
+            --exclude='.env' --exclude='uploads/' --exclude='media/' --exclude='data/' \
+            .deploy/web/ "$HOSTING_USER@$HOSTING_HOST:$WEB_PATH/"
+
+      - name: Apply database migrations
+        env:
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+          HOSTING_USER: ${{ secrets.HOSTING_USER }}
+          SSH_PORT: ${{ secrets.HOSTING_SSH_PORT || '22' }}
+          API_PATH: ${{ secrets.HOSTING_API_PATH }}
+        run: |
+          [[ "$API_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]
+          ssh -p "$SSH_PORT" "$HOSTING_USER@$HOSTING_HOST" \
+            "cd '$API_PATH' && ./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma"

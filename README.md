@@ -37,6 +37,9 @@ pnpm dev
 
 ### Production Builds and Deployment
 
+For automated deployment to Hosting.com, see the
+[GitHub Actions deployment guide](docs/deployment-hosting.md).
+
 Build the API, Newsroom, and Web apps in dependency order with:
 
 ```bash
