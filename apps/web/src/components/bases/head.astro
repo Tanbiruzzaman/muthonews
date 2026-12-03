@@ -9,6 +9,7 @@ import { SITE } from "@/lib/config";
 import { getTranslations, type Language } from "@muthonews/i18n";
 import { localizedPath, languageFromPath } from "@/lib/utils/localizedArticle";
 import type { ArticleMeta, Meta } from "@/lib/types";
+import { publicApiBase } from "@/lib/public-api-base";
 
 type Props = {
   meta: Meta | ArticleMeta;
@@ -119,7 +120,7 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003
   <script type="application/ld+json" set:html={safeJson(websiteJsonLd)} />
   {breadcrumbJsonLd && <script type="application/ld+json" set:html={safeJson(breadcrumbJsonLd)} />}
   {jsonLd && <script type="application/ld+json" set:html={safeJson(jsonLd)} />}
-  <script define:vars={{ apiBase: import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1") }}>
+  <script define:vars={{ settingsApiUrl: `${publicApiBase}/public/settings` }}>
     const cacheKey = "mutho-public-settings-cache";
     async function applyPublicSettings() {
       let value;
@@ -127,7 +128,7 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003
         const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
         if (cached && cached.expires > Date.now()) value = cached.value;
         else {
-          const response = await fetch(`${apiBase}/public/settings`, { headers: { accept: "application/json" } });
+          const response = await fetch(settingsApiUrl, { headers: { accept: "application/json" } });
           if (!response.ok) return;
           value = await response.json();
           sessionStorage.setItem(cacheKey, JSON.stringify({ value, expires: Date.now() + 60_000 }));

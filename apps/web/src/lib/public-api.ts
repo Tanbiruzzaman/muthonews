@@ -1,10 +1,10 @@
-const apiBase = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
-const mediaOrigin = apiBase.replace(/\/api\/v1\/?$/, "");
+import { publicApiBase, publicApiUrl } from "@/lib/public-api-base";
+const mediaOrigin = publicApiBase.replace(/\/api\/v1\/?$/, "");
 export type PublicArticle = { title: string; summary: string | null; body: string; slug: string; alternates: Partial<Record<"en" | "bn", string>>; seoTitle: string | null; seoDescription: string | null; author: { slug: string; name: string; bio: string | null; avatar: string | null } | null; authors: { slug: string; name: string; bio: string | null; avatar: string | null }[]; categories: { slug: string; name: string }[]; featuredImage: { url: string; alt: string; caption: string | null; credit: string | null; width: number | null; height: number | null } | null; publishedAt: string | null; lastModified: string; language: string; fallback: { requested: string; served: string } | null };
 export type PublicCategory = { slug: string; name: string; description: string | null };
 export type PublicAuthor = { slug: string; name: string; bio: string | null; avatar: string | null; articleCount: number };
 export async function publicApi<T>(path: string): Promise<T> {
-  const response = await fetch(`${apiBase}/public/${path}`, { headers: { accept: "application/json" } });
+  const response = await fetch(publicApiUrl(`public/${path}`), { headers: { accept: "application/json" } });
   if (!response.ok) throw new Error(`Public API returned ${response.status} for ${path}`);
   return response.json() as Promise<T>;
 }

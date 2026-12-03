@@ -1,6 +1,7 @@
 ---
+import { publicApiBase } from "@/lib/public-api-base";
 const { language } = Astro.props as { language: "en" | "bn" };
-const api = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+const api = publicApiBase;
 ---
 <div id="homepage-blocks" class="homepage-blocks" data-api={api} data-language={language} aria-live="polite"></div>
 <script>

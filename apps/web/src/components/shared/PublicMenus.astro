@@ -1,6 +1,7 @@
 ---
+import { publicApiBase } from "@/lib/public-api-base";
 const { group, class: className = "" } = Astro.props as { group: "main" | "top" | "footer" | "mobile"; class?: string };
-const api = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+const api = publicApiBase;
 const language = Astro.url.pathname.split("/")[1] === "bn" ? "bn" : "en";
 ---
 <nav class={className} data-public-menu={group} data-api={api} data-language={language} aria-label={`${group} navigation`}></nav>

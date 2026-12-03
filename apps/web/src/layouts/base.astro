@@ -6,6 +6,7 @@ import Footer from "@/components/shared/footer.astro";
 import type { Entry } from "@/lib/types";
 import type { Language } from "@muthonews/i18n";
 import { getMeta } from "@/lib/utils/getMeta";
+import { publicApiUrl } from "@/lib/public-api-base";
 
 type Props = {
   entry: Entry;
@@ -26,11 +27,10 @@ const meta = await getMeta(entry, undefined, language);
       <slot />
     </main>
     <Footer />
-    <script>
-      const apiBase = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+    <script define:vars={{ systemApiUrl: publicApiUrl("public/system") }}>
       async function checkMaintenance() {
         try {
-          const response = await fetch(`${apiBase}/public/system`, { cache: "no-store" });
+          const response = await fetch(systemApiUrl, { cache: "no-store" });
           if (!response.ok) return;
           const state = await response.json() as { enabled: boolean; messageEn: string; messageBn: string; estimatedReturnAt: string | null };
           if (!state.enabled) return;

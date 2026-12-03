@@ -1,8 +1,9 @@
 ---
 import PublicPage from "@/layouts/public-page.astro";
+import { publicApiBase } from "@/lib/public-api-base";
 export function getStaticPaths() { return ["bn", "en"].map((lang) => ({ params: { lang } })); }
 const lang = Astro.params.lang as "en" | "bn";
-const api = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+const api = publicApiBase;
 const title = lang === "bn" ? "অনুসন্ধান" : "Search";
 ---
 <PublicPage lang={lang} title={title} description={lang === "bn" ? "মুঠো নিউজে সংবাদ খুঁজুন" : "Search Mutho News articles"}>
