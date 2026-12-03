@@ -35,6 +35,30 @@ pnpm install
 pnpm dev
 ```
 
+### Production Builds and Deployment
+
+Build the API, Newsroom, and Web apps in dependency order with:
+
+```bash
+pnpm build:all
+```
+
+Build an individual app with `pnpm build:api`, `pnpm build:newsroom`, or
+`pnpm build:web`. The `@muthonews/i18n` workspace package is consumed directly
+from its source files, so it does not need a separate build step.
+
+Run the built API with `pnpm start:api`. The deployment commands build their app
+and then start the API (applying pending Prisma migrations first) or serve the
+Astro production build using its preview server:
+
+```bash
+pnpm deploy:api
+pnpm deploy:newsroom
+pnpm deploy:web
+```
+
+The Astro preview commands bind to `0.0.0.0` for container deployment.
+
 ### Running Keystatic CMS
 
 1. Rename `.env.example` to `.env`.
