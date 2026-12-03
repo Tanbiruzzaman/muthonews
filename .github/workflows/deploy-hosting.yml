@@ -15,6 +15,20 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: muthonews_build
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d muthonews_build"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -36,11 +50,57 @@ jobs:
       - name: Generate Prisma client
         run: pnpm --filter @muthonews/api prisma:generate
 
-      - name: Build API, Newsroom, and Web
-        run: pnpm build:all
+      - name: Prepare the local build database
+        run: pnpm --filter @muthonews/api prisma:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/muthonews_build
+
+      - name: Build API and Newsroom
+        run: pnpm build:api && pnpm build:newsroom
         env:
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+
+      - name: Build Web against the local API
+        shell: bash
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/muthonews_build
+          JWT_SECRET: github-actions-local-build-secret-32-characters
+          SUPER_ADMIN_EMAIL: build@example.invalid
+          SUPER_ADMIN_PASSWORD: github-actions-build-password
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          set -euo pipefail
+          export HOST=127.0.0.1
+          export PORT=3001
+          export PUBLIC_API_URL="http://127.0.0.1:${PORT}/api/v1"
+          node apps/api/dist/server.js > /tmp/muthonews-api.log 2>&1 &
+          api_pid=$!
+          cleanup() {
+            kill "$api_pid" 2>/dev/null || true
+            wait "$api_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "${PUBLIC_API_URL}/health" >/dev/null; then
+              ready=true
+              break
+            fi
+            if ! kill -0 "$api_pid" 2>/dev/null; then
+              cat /tmp/muthonews-api.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then
+            cat /tmp/muthonews-api.log
+            echo "Local API did not become healthy within 60 seconds" >&2
+            exit 1
+          fi
+
+          pnpm build:web
 
       - name: Assemble production packages
         shell: bash

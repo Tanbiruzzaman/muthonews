@@ -4,8 +4,9 @@ export type PublicArticle = { title: string; summary: string | null; body: strin
 export type PublicCategory = { slug: string; name: string; description: string | null };
 export type PublicAuthor = { slug: string; name: string; bio: string | null; avatar: string | null; articleCount: number };
 export async function publicApi<T>(path: string): Promise<T> {
-  const response = await fetch(publicApiUrl(`public/${path}`), { headers: { accept: "application/json" } });
-  if (!response.ok) throw new Error(`Public API returned ${response.status} for ${path}`);
+  const url = publicApiUrl(`public/${path}`);
+  const response = await fetch(url, { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error(`Public API returned ${response.status} for ${url}`);
   return response.json() as Promise<T>;
 }
 function withAbsoluteMedia<T>(value: T): T {
