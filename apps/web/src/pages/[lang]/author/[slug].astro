@@ -1,0 +1,8 @@
+---
+import PublicPage from "@/layouts/public-page.astro";
+import { allPublicArticles, publicList, type PublicArticle, type PublicAuthor } from "@/lib/public-api";
+export async function getStaticPaths() { return Promise.all((["en", "bn"] as const).map(async (lang) => publicList<PublicAuthor>(`authors?lang=${lang}`).then((items) => items.map((author) => ({ params: { lang, slug: author.slug }, props: { author, lang } }))))).then((groups) => groups.flat()); }
+const { author, lang } = Astro.props as { author: PublicAuthor; lang: "en" | "bn" };
+const articles = (await allPublicArticles(lang)).filter((article: PublicArticle) => article.authors.some((item) => item.slug === author.slug));
+---
+<PublicPage lang={lang} title={author.name} description={author.bio || author.name} image={author.avatar || undefined}><section class="container mx-auto max-w-5xl px-4 py-10">{author.avatar && <img class="mb-4 h-24 w-24 rounded-full object-cover" src={author.avatar} alt={author.name} loading="lazy" decoding="async" />}<h1 class="mb-3 text-3xl font-bold">{author.name}</h1>{author.bio && <p class="mb-8 max-w-3xl">{author.bio}</p>}<ul class="space-y-6">{articles.map((article) => <li class="border-b pb-5"><a href={`/${lang}/article/${article.slug}/`} class="text-2xl font-semibold">{article.title}</a>{article.summary && <p class="mt-2">{article.summary}</p>}</li>)}</ul></section></PublicPage>

@@ -1,0 +1,13 @@
+---
+const { group, class: className = "" } = Astro.props as { group: "main" | "top" | "footer" | "mobile"; class?: string };
+const api = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+const language = Astro.url.pathname.split("/")[1] === "bn" ? "bn" : "en";
+---
+<nav class={className} data-public-menu={group} data-api={api} data-language={language} aria-label={`${group} navigation`}></nav>
+<script>
+  type Item = { id:string; label:string; url:string; openInNewTab:boolean; children:Item[] };
+  function addItems(list:HTMLUListElement,items:Item[],lang:string){for(const item of items){const li=document.createElement("li");if(item.children?.length){const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent=item.label;details.append(summary);const nested=document.createElement("ul");addItems(nested,item.children,lang);details.append(nested);li.append(details);}else{const link=document.createElement("a");link.textContent=item.label;const rootRoute=["/rss.xml","/sitemap-index.xml","/sitemap.xml","/robots.txt"].includes(item.url);link.href=item.url.startsWith("http")||rootRoute?item.url:(item.url.startsWith("/")?`/${lang}${item.url}`:`/${lang}/${item.url}`);if(item.openInNewTab){link.target="_blank";link.rel="noopener noreferrer";}li.append(link);}list.append(li);}}
+  const loadMenus=()=>{for(const nav of document.querySelectorAll<HTMLElement>("[data-public-menu]")){const group=nav.dataset.publicMenu!;fetch(`${nav.dataset.api}/public/menus?lang=${nav.dataset.language}`).then(r=>r.ok?r.json():null).then(data=>{const items:Item[]=data?.[group]??[];const ul=document.createElement("ul");ul.className=group==="main"?"menu menu-sm menu-horizontal px-1 mx-auto":group==="mobile"?"menu dropdown-content z-50 bg-base-100 rounded-box w-56 shadow":"flex flex-wrap gap-4";addItems(ul,items,nav.dataset.language!);nav.replaceChildren(ul);}).catch(()=>{});}};
+  loadMenus();
+  document.addEventListener("astro:page-load",loadMenus);
+</script>

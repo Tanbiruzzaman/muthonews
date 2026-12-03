@@ -1,0 +1,12 @@
+---
+import Head from "@/components/bases/head.astro";
+import Header from "@/components/shared/header.astro";
+import Footer from "@/components/shared/footer.astro";
+import type { Language } from "@muthonews/i18n";
+import type { ArticleMeta, Meta } from "@/lib/types";
+type Props = { lang: Language; title: string; description: string; image?: string; type?: Meta["type"]; jsonLd?: Record<string, unknown>; alternates?: Partial<Record<Language, string>>; publishedAt?: string | null; lastModified?: string; authors?: { name: string; link: string }[] };
+const { lang, title, description, image = "/src/assets/images/default-image.jpg", type = "website", jsonLd, alternates, publishedAt, lastModified, authors = [] } = Astro.props;
+const shared = { title, metaTitle: title, description, type, ogImage: image, ogImageAlt: title };
+const meta: Meta | ArticleMeta = type === "article" ? { ...shared, type, publishedTime: publishedAt ?? "", lastModified: lastModified ?? publishedAt ?? "", authors } : shared;
+---
+<!doctype html><html lang={lang === "bn" ? "bn-BD" : "en-US"}><Head meta={meta} language={lang} jsonLd={jsonLd} alternates={alternates} /><body class="flex flex-col"><Header /><main class="flex-1"><slot /></main><Footer /></body></html>

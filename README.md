@@ -5,9 +5,9 @@ A news website built with Astro, designed to provide a modern and responsive new
 > **ℹ️ Info**  
 > Astro news is my first open-source project, so there may be some bugs or issues. I’ll address them as quickly as possible.
 
-![Astro News](./src/assets/images/screenshot-astronews.png "Astro News")
+![Astro News](./apps/web/src/assets/images/screenshot-astronews.png "Astro News")
 
-![performances](./src/assets/images/Performances.png "Performances")
+![performances](./apps/web/src/assets/images/Performances.png "Performances")
 
 ## 🌐 Demo
 
@@ -25,14 +25,14 @@ git clone https://github.com/Mrahmani71/astro-news.git
 
 ### Install Dependencies
 
-``` bash
-bun install
+```bash
+pnpm install
 ```
 
 ### Run Development Server
 
 ```bash
-bun dev
+pnpm dev
 ```
 
 ### Running Keystatic CMS
@@ -44,7 +44,7 @@ bun dev
 3. Start the development server:
 
  ```bash
-    bun dev 
+    pnpm dev
   ```
 
 4. Open `http://localhost:4321/keystatic` in your browser.

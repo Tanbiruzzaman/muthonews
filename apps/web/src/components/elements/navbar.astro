@@ -1,0 +1,6 @@
+---
+import { languageFromPath } from "@/lib/utils/localizedArticle";
+import PublicMenus from "@/components/shared/PublicMenus.astro";
+const language=languageFromPath(Astro.url.pathname);
+---
+<PublicMenus group="main" class="navbar-center hidden lg:flex container" />

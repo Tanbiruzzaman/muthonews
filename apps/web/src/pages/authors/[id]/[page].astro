@@ -1,0 +1,6 @@
+---
+import { publicList, type PublicAuthor } from "@/lib/public-api";
+export async function getStaticPaths() { const authors = await publicList<PublicAuthor>("authors?lang=en"); return authors.map((author) => ({ params: { id: author.slug, page: "1" }, props: { target: `/en/author/${encodeURIComponent(author.slug)}/` } })); }
+const { target } = Astro.props as { target: string };
+---
+<meta http-equiv="refresh" content={`0;url=${target}`} /><p><a href={target}>Continue to Mutho News author page</a></p>

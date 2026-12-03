@@ -1,0 +1,355 @@
+{
+  "articles": [
+    {
+      "slug": "10-tips-for-better-time-management",
+      "titleEn": "10 Tips for Better Time Management",
+      "summaryEn": "Learn how to optimize your schedule and accomplish more each day.",
+      "bodyEn": "Time management is essential for achieving your goals efficiently. Here are ten practical tips to make the most of your time.\n\n## 1. Prioritize Your Tasks\n\nUse a method like the Eisenhower Matrix to identify urgent and important tasks.\n\n...",
+      "titleBn": "সময় ব্যবস্থাপনার ১০টি কৌশল",
+      "summaryBn": "সময়সূচি গুছিয়ে প্রতিদিন আরও বেশি কাজ সম্পন্ন করার উপায় জানুন।",
+      "bodyBn": "লক্ষ্য দক্ষতার সঙ্গে অর্জনের জন্য সময় ব্যবস্থাপনা জরুরি। প্রতিটি দিনের সময়কে কাজে লাগানোর জন্য এখানে রয়েছে দশটি ব্যবহারিক কৌশল।\n\n## ১. কাজের অগ্রাধিকার ঠিক করুন\n\nকোন কাজ জরুরি আর কোনটি গুরুত্বপূর্ণ, তা চিহ্নিত করতে আইজেনহাওয়ার ম্যাট্রিক্সের মতো পদ্ধতি ব্যবহার করুন।\n\n...",
+      "category": "productivity",
+      "authors": [
+        "olivier-brown",
+        "jane-doe"
+      ],
+      "publishedAt": "2024-11-14T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/10-tips-for-better-time-management/cover.avif"
+    },
+    {
+      "slug": "a-function-s-existential-crisis",
+      "titleEn": "A Functions Existential Crisis",
+      "summaryEn": "A lighthearted guide to recursion—aka that thing you call within itself until it forgets why it started.",
+      "bodyEn": "Welcome to recursion, where functions call themselves like lost souls trying to find meaning. We’ll cover what recursion is, how it works, and how to keep your brain from crashing like your code.",
+      "titleBn": "একটি ফাংশনের অস্তিত্বের সংকট",
+      "summaryBn": "রিকর্শন নিয়ে সহজপাঠ—যেখানে ফাংশন নিজেকেই ডাকে, তারপর ভুলে যায় কেন শুরু করেছিল।",
+      "bodyBn": "রিকর্শনের জগতে স্বাগতম—এখানে ফাংশন অর্থ খুঁজতে থাকা পথহারা মানুষের মতো নিজেকেই বারবার ডাকে। রিকর্শন কী, এটি কীভাবে কাজ করে, আর কোডের সঙ্গে আপনার মাথা যেন ক্র্যাশ না করে—সেসবই জানব।",
+      "category": "programming",
+      "authors": [
+        "jane-doe"
+      ],
+      "publishedAt": "2025-04-14T23:39:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/a-function-s-existential-crisis/cover.avif"
+    },
+    {
+      "slug": "exploring-the-benefits-of-daily-meditation",
+      "titleEn": "Exploring the Benefits of Daily Meditation",
+      "summaryEn": "Discover how a daily meditation practice can improve your mental clarity and well-being.",
+      "bodyEn": "Meditation is a simple practice with profound benefits. Learn how dedicating just a few minutes each day can transform your life.\n\n## What Is Meditation?\n\nMeditation is the art of focusing your mind and achieving a heightened state of awareness.\n\n...",
+      "titleBn": "প্রতিদিনের ধ্যানের উপকারিতা",
+      "summaryBn": "প্রতিদিন ধ্যানের অভ্যাস কীভাবে মানসিক স্বচ্ছতা ও সুস্থতা বাড়ায়, তা জানুন।",
+      "bodyBn": "ধ্যান সহজ একটি অনুশীলন, যার উপকারিতা গভীর। প্রতিদিন মাত্র কয়েক মিনিট সময় দিলেও জীবন বদলে যেতে পারে।\n\n## ধ্যান কী?\n\nমনকে একাগ্র করে সচেতনতার গভীরতর অবস্থায় পৌঁছানোর অনুশীলনই ধ্যান।\n\n...",
+      "category": "wellness",
+      "authors": [
+        "emily-devis"
+      ],
+      "publishedAt": "2024-11-18T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/exploring-the-benefits-of-daily-meditation/cover.avif"
+    },
+    {
+      "slug": "how-to-build-a-capsule-wardrobe",
+      "titleEn": "How to Build a Capsule Wardrobe",
+      "summaryEn": "Streamline your wardrobe with timeless pieces that suit your style.",
+      "bodyEn": "A capsule wardrobe is about owning fewer clothes that offer endless outfit possibilities. Learn how to curate your perfect wardrobe.\n\n## Why Choose a Capsule Wardrobe?\n\nSimplifying your wardrobe saves time, money, and reduces decision fatigue while ensuring you always feel confident in what you wear.\n\n...",
+      "titleBn": "ক্যাপসুল ওয়ার্ডরোব তৈরি করবেন যেভাবে",
+      "summaryBn": "নিজের রুচির সঙ্গে মানানসই চিরকালীন পোশাকে পোশাকের সংগ্রহ গুছিয়ে নিন।",
+      "bodyBn": "ক্যাপসুল ওয়ার্ডরোব মানে কম পোশাকে নানা রকম সাজ তৈরি করা। কীভাবে নিজের উপযুক্ত সংগ্রহ বেছে নেবেন, তা জানুন।\n\n## ক্যাপসুল ওয়ার্ডরোব বেছে নেবেন কেন?\n\nপোশাকের সংগ্রহ সহজ করলে সময় ও অর্থ বাঁচে, সিদ্ধান্তের ক্লান্তি কমে এবং আত্মবিশ্বাসী থাকা সহজ হয়।\n\n...",
+      "category": "wellness",
+      "authors": [
+        "chloe-nguyen"
+      ],
+      "publishedAt": "2024-11-19T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/how-to-build-a-capsule-wardrobe/cover.avif"
+    },
+    {
+      "slug": "javascript-math-is-a-lie",
+      "titleEn": "JavaScript Math is a Lie",
+      "summaryEn": "A hilariously painful journey through floating point math in JavaScript. Yes, 0.1 + 0.2 ≠ 0.3.",
+      "bodyEn": "Ever tried `0.1 + 0.2 === 0.3` in JS? Yeah, it returns false. In this satirical-yet-informative piece, we dig into why JavaScript math feels like it’s gaslighting us and how to work around it without losing your mind.",
+      "titleBn": "JavaScript-এর গণিত যেন এক ধোঁকা",
+      "summaryBn": "JavaScript-এর floating-point গণিত নিয়ে মজার, যন্ত্রণাদায়ক গল্প। হ্যাঁ, ০.১ + ০.২ ≠ ০.৩।",
+      "bodyBn": "JS-এ `0.1 + 0.2 === 0.3` পরীক্ষা করেছেন? হ্যাঁ, ফল `false`। এই ব্যঙ্গাত্মক অথচ তথ্যসমৃদ্ধ লেখায় JavaScript-এর গণিত কেন আমাদের বিভ্রান্ত করে এবং মাথা গরম না করে কীভাবে সামলানো যায়, তা দেখব।",
+      "category": "programming",
+      "authors": [
+        "liam-leonard",
+        "jane-doe"
+      ],
+      "publishedAt": "2025-04-15T04:43:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/java-script-math-is-a-lie/cover.avif"
+    },
+    {
+      "slug": "mastering-time-management",
+      "titleEn": "Mastering Time Management",
+      "summaryEn": "Learn practical strategies to manage your time and increase productivity.",
+      "bodyEn": "Time is our most valuable resource, yet it often feels like there’s never enough of it. Mastering time management can help you achieve more with less stress.\n\n## Why Time Management Matters\n\nEffective time management is key to balancing your personal and professional life, reducing stress, and achieving your goals.\n\n...",
+      "titleBn": "সময় ব্যবস্থাপনায় দক্ষতা অর্জন",
+      "summaryBn": "সময় সামলানো ও উৎপাদনশীলতা বাড়ানোর ব্যবহারিক কৌশল জানুন।",
+      "bodyBn": "সময় আমাদের সবচেয়ে মূল্যবান সম্পদ, তবু প্রায়ই মনে হয় সময় যেন যথেষ্ট নয়। সময় ব্যবস্থাপনায় দক্ষ হলে কম চাপ নিয়ে আরও বেশি কিছু করা যায়।\n\n## সময় ব্যবস্থাপনা কেন জরুরি\n\nব্যক্তিগত ও পেশাগত জীবনের ভারসাম্য রাখা, চাপ কমানো এবং লক্ষ্য অর্জনের জন্য কার্যকর সময় ব্যবস্থাপনা গুরুত্বপূর্ণ।\n\n...",
+      "category": "productivity",
+      "authors": [
+        "liam-leonard"
+      ],
+      "publishedAt": "2024-11-16T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/mastering-time-management/cover.avif"
+    },
+    {
+      "slug": "promises-in-javascript-trust-issues-in-code",
+      "titleEn": "Promises in JavaScript: Trust Issues in Code",
+      "summaryEn": " An absurdly fun breakdown of promises, async/await, and why your code never waits when you want it to.",
+      "bodyEn": "Promises in JavaScript are like the friend who says they’ll help you move and shows up three hours late. In this article, we unpack promises, async/await, and how to stop chaining `.then()` like it’s a bad habit.",
+      "titleBn": "JavaScript Promise: কোডের বিশ্বাসের সংকট",
+      "summaryBn": "Promise, async/await এবং কোড কেন আপনার চাওয়া সময়ে অপেক্ষা করে না—তার মজার ব্যাখ্যা।",
+      "bodyBn": "JavaScript-এর Promise হলো সেই বন্ধুর মতো, যে বলে বাসা বদলে সাহায্য করবে, কিন্তু আসে তিন ঘণ্টা পরে। এই লেখায় Promise, async/await এবং অভ্যাসবশত `.then()` জুড়ে যাওয়া বন্ধ করার উপায় জানব।",
+      "category": "programming",
+      "authors": [
+        "john-smith"
+      ],
+      "publishedAt": "2025-04-14T03:42:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/promises-in-javascript-trust-issues-in-code/cover.avif"
+    },
+    {
+      "slug": "the-art-of-minimalist-living",
+      "titleEn": "The Art of Minimalist Living",
+      "summaryEn": "Discover how minimalism can bring clarity and purpose to your life.",
+      "bodyEn": "Minimalism isn’t just about owning fewer things; it’s a mindset that emphasizes intentional living. Learn how to embrace minimalism and its benefits.\n\n## What Is Minimalism?\n\nMinimalism is a lifestyle that encourages you to focus on what truly matters by eliminating excess.\n\n...",
+      "titleBn": "মিতব্যয়ী জীবনযাপনের শিল্প",
+      "summaryBn": "মিনিমালিজম কীভাবে জীবনে স্বচ্ছতা ও উদ্দেশ্য এনে দিতে পারে, তা জানুন।",
+      "bodyBn": "মিনিমালিজম শুধু কম জিনিসের মালিক হওয়া নয়; এটি সচেতনভাবে জীবনযাপনের মানসিকতা। বাড়তি জিনিস বাদ দিয়ে কীভাবে এর সুফল পাবেন, তা জানুন।\n\n## মিনিমালিজম কী?\n\nমিনিমালিজম এমন এক জীবনধারা, যেখানে অপ্রয়োজনীয়তা কমিয়ে সত্যিকার গুরুত্বপূর্ণ বিষয়গুলোতে মনোযোগ দেওয়া হয়।\n\n...",
+      "category": "lifestyle",
+      "authors": [
+        "maria-gonzalez"
+      ],
+      "publishedAt": "2024-11-15T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/the-art-of-minimalist-living/cover.avif"
+    },
+    {
+      "slug": "the-basics-of-personal-finance",
+      "titleEn": "The Basics of Personal Finance",
+      "summaryEn": "Understand the fundamentals of budgeting, saving, and investing for a secure future.",
+      "bodyEn": "Personal finance is about more than just numbers; it’s about building habits that lead to financial freedom. Start your journey with these basics.\n\n## Budgeting 101\n\nCreating and sticking to a budget is the foundation of financial health. Learn how to allocate your income wisely.\n\n...",
+      "titleBn": "ব্যক্তিগত অর্থ ব্যবস্থাপনার প্রাথমিক পাঠ",
+      "summaryBn": "নিরাপদ ভবিষ্যতের জন্য বাজেট, সঞ্চয় ও বিনিয়োগের ভিত্তি বুঝে নিন।",
+      "bodyBn": "ব্যক্তিগত অর্থ ব্যবস্থাপনা শুধু হিসাবের বিষয় নয়; আর্থিক স্বাচ্ছন্দ্যের দিকে নিয়ে যায় এমন অভ্যাস গড়ার বিষয়ও। এই প্রাথমিক ধারণাগুলো দিয়ে শুরু করুন।\n\n## বাজেটের প্রাথমিক পাঠ\n\nআর্থিক সুস্থতার ভিত্তি হলো বাজেট তৈরি করে তা মেনে চলা। আয় কীভাবে বণ্টন করবেন, তা শিখুন।\n\n...",
+      "category": "finance",
+      "authors": [
+        "john-smith"
+      ],
+      "publishedAt": "2024-11-17T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/the-basics-of-personal-finance/cover.avif"
+    },
+    {
+      "slug": "the-benefits-of-meditation",
+      "titleEn": "The Benefits of Meditation",
+      "summaryEn": "Explore how meditation can enhance your mental and physical health.",
+      "bodyEn": "Meditation is a powerful tool for achieving mindfulness and reducing stress. This article delves into the science behind meditation and its practical benefits.\n\n## Why Meditate?\n\nMeditation helps improve focus, reduce anxiety, and foster a sense of inner peace.\n\n...",
+      "titleBn": "ধ্যানের উপকারিতা",
+      "summaryBn": "ধ্যান কীভাবে মানসিক ও শারীরিক সুস্থতা বাড়ায়, তা জানুন।",
+      "bodyBn": "মননশীলতা অর্জন ও মানসিক চাপ কমানোর কার্যকর উপায় হলো ধ্যান। ধ্যানের পেছনের বিজ্ঞান ও এর ব্যবহারিক উপকারিতা নিয়ে এই লেখা।\n\n## ধ্যান করবেন কেন?\n\nধ্যান মনোযোগ বাড়াতে, উদ্বেগ কমাতে এবং মানসিক প্রশান্তি আনতে সহায়তা করে।\n\n...",
+      "category": "health",
+      "authors": [
+        "sofia-martinez"
+      ],
+      "publishedAt": "2024-11-12T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/the-benefits-of-meditation/cover.avif"
+    },
+    {
+      "slug": "top-5-web-development-frameworks-for-2025",
+      "titleEn": "Top 5 Web Development Frameworks for 2025",
+      "summaryEn": "A comparison of the most popular frameworks for modern web development.",
+      "bodyEn": "Frameworks simplify the process of web development by providing pre-built tools and structures. Let’s compare React, Vue.js, Angular, Svelte, and Next.js.\n\n## React\n\nReact is a declarative, component-based JavaScript library for building user interfaces.\n\n...",
+      "titleBn": "২০২৫ সালের ওয়েব ডেভেলপমেন্টের সেরা ৫ ফ্রেমওয়ার্ক",
+      "summaryBn": "আধুনিক ওয়েব ডেভেলপমেন্টের জনপ্রিয় ফ্রেমওয়ার্কগুলোর তুলনা।",
+      "bodyBn": "আগে থেকে তৈরি টুল ও কাঠামো দিয়ে ফ্রেমওয়ার্ক ওয়েব ডেভেলপমেন্ট সহজ করে। React, Vue.js, Angular, Svelte এবং Next.js-এর তুলনা করা যাক।\n\n## React\n\nReact হলো ব্যবহারকারী ইন্টারফেস তৈরির জন্য ঘোষণাভিত্তিক, কম্পোনেন্টনির্ভর JavaScript লাইব্রেরি।\n\n...",
+      "category": "technology",
+      "authors": [
+        "rajesh-patel"
+      ],
+      "publishedAt": "2024-11-13T00:00:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/top-5-web-development-frameworks-for-2025/cover.avif"
+    },
+    {
+      "slug": "understanding-java-script-closures",
+      "titleEn": "Understanding JavaScript Closures",
+      "summaryEn": "An in-depth look at closures in JavaScript and their applications.",
+      "bodyEn": "Closures are a fundamental concept in JavaScript that allow functions to access variables from their outer scope. This article explains closures, their practical uses, and common pitfalls.\n\n## What Are Closures?\n\nA closure is the combination of a function bundled together with references to its surrounding state.\n\n```js\nfunction outerFunction(outerVariable) {\n    return function innerFunction(innerVariable) {\n        console.log(`Outer Variable: ${outerVariable}`);\n        console.log(`Inner Variable: ${innerVariable}`);\n    };\n}\n\nconst closureExample = outerFunction(\"I am from outerFunction\");\n\n// Calling the inner function with the closure\nclosureExample(\"I am from innerFunction\");\n\n```",
+      "titleBn": "JavaScript Closure বুঝে নেওয়া",
+      "summaryBn": "JavaScript Closure এবং এর ব্যবহার নিয়ে বিস্তারিত আলোচনা।",
+      "bodyBn": "JavaScript-এর মৌলিক ধারণাগুলোর একটি হলো Closure। এর মাধ্যমে কোনো ফাংশন বাইরের scope-এর ভেরিয়েবল ব্যবহার করতে পারে। এই লেখায় Closure-এর ব্যবহার ও সাধারণ ভুলগুলো ব্যাখ্যা করা হয়েছে।\n\n## Closure কী?\n\nClosure হলো এমন একটি ফাংশন, যার সঙ্গে তার বাইরের lexical পরিবেশের রেফারেন্সও যুক্ত থাকে।\n\n```js\nfunction outerFunction(outerVariable) {\n    return function innerFunction(innerVariable) {\n        console.log(`Outer Variable: ${outerVariable}`);\n        console.log(`Inner Variable: ${innerVariable}`);\n    };\n}\n\nconst closureExample = outerFunction(\"I am from outerFunction\");\n\n// Calling the inner function with the closure\nclosureExample(\"I am from innerFunction\");\n```",
+      "category": "programming",
+      "authors": [
+        "ahmed-khan",
+        "jane-doe"
+      ],
+      "publishedAt": "2024-11-11T00:00:00+00:00",
+      "mainHeadline": true,
+      "cover": "src/assets/images/articles/understanding-java-script-closures/cover.avif"
+    },
+    {
+      "slug": "why-does-this-hate-me-demystifying-java-script-s-this",
+      "titleEn": "Why Does this Hate Me? Demystifying JavaScripts this",
+      "summaryEn": "Why JavaScript's `this` keyword breaks brains and hearts—explained with relatable memes.",
+      "bodyEn": "Ah yes, the infamous `this` keyword in JavaScript—responsible for more broken code and debugging tears than any other. In this article, we’ll laugh through the pain and explain what `this` actually means in different contexts.",
+      "titleBn": "JavaScript-এর `this` কেন আমাকে সহ্য করতে পারে না?",
+      "summaryBn": "JavaScript-এর `this` কীওয়ার্ড কেন মাথা ঘুরিয়ে দেয়—চেনা মিমের আবহে তার ব্যাখ্যা।",
+      "bodyBn": "JavaScript-এর কুখ্যাত `this` কীওয়ার্ড—ভাঙা কোড আর ডিবাগিংয়ের কান্নার জন্য যার জুড়ি মেলা ভার। চলুন, মজার ছলে ব্যাখ্যা করি বিভিন্ন প্রেক্ষাপটে `this` আসলে কী বোঝায়।",
+      "category": "programming",
+      "authors": [
+        "jane-doe",
+        "john-smith"
+      ],
+      "publishedAt": "2025-04-15T10:36:00+00:00",
+      "mainHeadline": false,
+      "cover": "src/assets/images/articles/why-does-this-hate-me-demystifying-java-script-s-this/cover.avif"
+    }
+  ],
+  "authors": [
+    {
+      "slug": "ahmed-khan",
+      "nameEn": "Ahmed Khan",
+      "nameBn": "আহমেদ খান",
+      "bioEn": "Political Correspondent — Ahmed provides in-depth analysis on political developments worldwide.",
+      "bioBn": "বিশ্বজুড়ে রাজনৈতিক ঘটনাপ্রবাহ নিয়ে গভীর বিশ্লেষণ করেন।",
+      "avatar": "src/assets/images/authors/ahmed-khan/avatar.jpg"
+    },
+    {
+      "slug": "chloe-nguyen",
+      "nameEn": "Chloe Nguyen",
+      "nameBn": "ক্লোয়ে নগুয়েন",
+      "bioEn": "Environmental Journalist — Chloe reports on climate change, sustainability, and green innovations.",
+      "bioBn": "জলবায়ু পরিবর্তন, টেকসই উন্নয়ন ও পরিবেশবান্ধব উদ্ভাবন নিয়ে প্রতিবেদন করেন।",
+      "avatar": "src/assets/images/authors/chloe-nguyen/avatar.jpg"
+    },
+    {
+      "slug": "emily-devis",
+      "nameEn": "Emily Davis",
+      "nameBn": "এমিলি ডেভিস",
+      "bioEn": "Science Journalist — Emily writes about groundbreaking research in science and medicine.",
+      "bioBn": "বিজ্ঞান ও চিকিৎসায় যুগান্তকারী গবেষণা নিয়ে লেখেন।",
+      "avatar": "src/assets/images/authors/emily-devis/avatar.jpg"
+    },
+    {
+      "slug": "jane-doe",
+      "nameEn": "Jane Doe",
+      "nameBn": "জেন ডো",
+      "bioEn": "Investigative Journalist — Jane is an award-winning journalist specializing in investigative reporting on global issues.",
+      "bioBn": "বিশ্বের নানা বিষয়ে অনুসন্ধানী প্রতিবেদন তৈরিতে বিশেষজ্ঞ ও পুরস্কারপ্রাপ্ত সাংবাদিক।",
+      "avatar": "src/assets/images/authors/jane-doe/avatar.jpg"
+    },
+    {
+      "slug": "john-smith",
+      "nameEn": "John Smith",
+      "nameBn": "জন স্মিথ",
+      "bioEn": "Tech Writer — John covers the latest advancements in technology and startups.",
+      "bioBn": "প্রযুক্তি ও স্টার্টআপের সাম্প্রতিক অগ্রগতি নিয়ে লেখেন।",
+      "avatar": "src/assets/images/authors/john-smith/avatar.jpg"
+    },
+    {
+      "slug": "liam-leonard",
+      "nameEn": "Liam Leonard",
+      "nameBn": "লিয়াম লিওনার্ড",
+      "bioEn": "Sports Journalist — Liam covers major sporting events and stories behind the games.",
+      "bioBn": "বড় ক্রীড়া আসর এবং খেলার নেপথ্যের গল্প নিয়ে প্রতিবেদন করেন।",
+      "avatar": "src/assets/images/authors/liam-leonard/avatar.jpg"
+    },
+    {
+      "slug": "maria-gonzalez",
+      "nameEn": "Maria Gonzalez",
+      "nameBn": "মারিয়া গনজালেস",
+      "bioEn": "Travel Blogger & Journalist — Maria explores the world, sharing stories from remote corners and hidden gems.",
+      "bioBn": "দূরবর্তী অঞ্চল ও অচেনা গন্তব্যের গল্প তুলে ধরেন।",
+      "avatar": "src/assets/images/authors/maria-gonzalez/avatar.jpg"
+    },
+    {
+      "slug": "olivier-brown",
+      "nameEn": "Oliver Brown",
+      "nameBn": "অলিভার ব্রাউন",
+      "bioEn": "Tech and Gaming Reporter — Oliver writes reviews and in-depth analyses of the gaming industry.",
+      "bioBn": "গেমিং শিল্প নিয়ে পর্যালোচনা ও বিশ্লেষণ লেখেন।",
+      "avatar": "src/assets/images/authors/olivier-brown/avatar.jpg"
+    },
+    {
+      "slug": "rajesh-patel",
+      "nameEn": "Rajesh Patel",
+      "nameBn": "রাজেশ প্যাটেল",
+      "bioEn": "Business and Finance Reporter — Rajesh analyzes financial trends and business innovations.",
+      "bioBn": "আর্থিক প্রবণতা ও ব্যবসায়িক উদ্ভাবন বিশ্লেষণ করেন।",
+      "avatar": "src/assets/images/authors/rajesh-patel/avatar.jpg"
+    },
+    {
+      "slug": "sofia-martinez",
+      "nameEn": "Sofia Martinez",
+      "nameBn": "সোফিয়া মার্টিনেজ",
+      "bioEn": "Arts and Culture Critic — Sofia critiques art, literature, and cultural events with a keen eye.",
+      "bioBn": "শিল্প, সাহিত্য ও সাংস্কৃতিক অনুষ্ঠান নিয়ে সমালোচনামূলক লেখা লেখেন।",
+      "avatar": "src/assets/images/authors/sofia-martinez/avatar.jpg"
+    }
+  ],
+  "categories": [
+    {
+      "slug": "finance",
+      "nameEn": "Finance",
+      "nameBn": "অর্থনীতি",
+      "descriptionBn": "বাজেট, সঞ্চয়, বিনিয়োগ ও ব্যক্তিগত অর্থ ব্যবস্থাপনা।"
+    },
+    {
+      "slug": "health",
+      "nameEn": "Health",
+      "nameBn": "স্বাস্থ্য",
+      "descriptionBn": "স্বাস্থ্য, সুস্থতা ও মানসিক প্রশান্তি নিয়ে লেখা।"
+    },
+    {
+      "slug": "lifestyle",
+      "nameEn": "Lifestyle",
+      "nameBn": "জীবনধারা",
+      "descriptionBn": "সংস্কৃতি, অভ্যাস, পোশাক ও দৈনন্দিন জীবন।"
+    },
+    {
+      "slug": "productivity",
+      "nameEn": "Productivity",
+      "nameBn": "উৎপাদনশীলতা",
+      "descriptionBn": "সময় ব্যবস্থাপনা ও কাজের দক্ষতা বাড়ানোর কৌশল।"
+    },
+    {
+      "slug": "programming",
+      "nameEn": "Programming",
+      "nameBn": "প্রোগ্রামিং",
+      "descriptionBn": "JavaScript, সফটওয়্যার নির্মাণ ও প্রোগ্রামিংয়ের ধারণা।"
+    },
+    {
+      "slug": "technology",
+      "nameEn": "Technology",
+      "nameBn": "প্রযুক্তি",
+      "descriptionBn": "ওয়েব ডেভেলপমেন্ট, প্রযুক্তি ও উদ্ভাবন।"
+    },
+    {
+      "slug": "wellness",
+      "nameEn": "Wellness",
+      "nameBn": "সুস্থতা",
+      "descriptionBn": "ধ্যান, মানসিক স্বচ্ছতা ও ভারসাম্যপূর্ণ জীবনযাপন।"
+    }
+  ],
+  "labels": {
+    "Home": "নীড়পাতা",
+    "Articles": "প্রবন্ধ",
+    "Categories": "বিভাগসমূহ",
+    "Authors": "লেখকবৃন্দ",
+    "About us": "আমাদের সম্পর্কে",
+    "Contact": "যোগাযোগ",
+    "Privacy": "গোপনীয়তা",
+    "Terms": "ব্যবহারের শর্তাবলি",
+    "Cookie Policy": "কুকি নীতি",
+    "RSS": "আরএসএস",
+    "Sitemap": "সাইটম্যাপ"
+  }
+}

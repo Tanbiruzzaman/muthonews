@@ -1,0 +1,7 @@
+---
+import Menu from "@/assets/svgs/menu.astro";
+import PublicMenus from "@/components/shared/PublicMenus.astro";
+import { languageFromPath } from "@/lib/utils/localizedArticle";
+const language=languageFromPath(Astro.url.pathname);
+---
+<div class="dropdown"><button tabindex="0" role="button" class="btn btn-ghost btn-circle" aria-label={language === "bn" ? "মেনু" : "Menu"}><Menu /></button><PublicMenus group="mobile" /></div>

@@ -1,0 +1,37 @@
+---
+import Search01 from "@/assets/svgs/search-01.astro";
+import MenuDropdown from "./menu-dropdown.astro";
+import { getTranslations } from "@muthonews/i18n";
+import ThemeController from "../bases/theme-controller.astro";
+import { languageFromPath, localizedPath } from "@/lib/utils/localizedArticle";
+import PublicMenus from "@/components/shared/PublicMenus.astro";
+const currentLanguage = languageFromPath(Astro.url.pathname);
+const site = getTranslations(currentLanguage).site;
+const searchLabel = getTranslations(currentLanguage).search.label;
+---
+
+<div
+  class="navbar border-b border-primary-content/80 dark:border-primary-content/20"
+>
+  <div class="navbar-start lg:w-1/2">
+    <MenuDropdown />
+    <a class="text-xl px-2 text-nowrap lg:hidden" data-site-title data-site-logo href={localizedPath("/", currentLanguage)}>{site.title}</a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <a class="text-xl px-2" data-site-title data-site-logo href={localizedPath("/", currentLanguage)}>{site.title}</a>
+  </div>
+  <div class="navbar-start hidden md:flex"><PublicMenus group="top" class="flex gap-3 text-sm" /></div>
+  <div class="navbar-end">
+    <ThemeController />
+    <a class="btn btn-ghost btn-circle" href={localizedPath("/search", currentLanguage)} aria-label={searchLabel}>
+      <Search01 />
+    </a>
+    <a
+      class="btn btn-ghost btn-circle"
+      href={localizedPath(Astro.url.pathname, currentLanguage === "bn" ? "en" : "bn")}
+      aria-label={currentLanguage === "bn" ? "English" : "বাংলা"}
+    >
+      {currentLanguage === "bn" ? "EN" : "বাংলা"}
+    </a>
+  </div>
+</div>

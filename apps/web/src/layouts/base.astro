@@ -1,0 +1,58 @@
+---
+import { SITE } from "@/lib/config";
+import Head from "@/components/bases/head.astro";
+import Header from "@/components/shared/header.astro";
+import Footer from "@/components/shared/footer.astro";
+import type { Entry } from "@/lib/types";
+import type { Language } from "@muthonews/i18n";
+import { getMeta } from "@/lib/utils/getMeta";
+
+type Props = {
+  entry: Entry;
+  language?: Language;
+};
+
+const { entry, language = Astro.url.pathname.startsWith("/bn/") ? "bn" : "en" } = Astro.props;
+
+const meta = await getMeta(entry, undefined, language);
+---
+
+<!doctype html>
+<html lang={language === "bn" ? "bn-BD" : SITE.locale} dir={language === "bn" ? "ltr" : SITE.dir}>
+  <Head meta={meta} language={language} />
+  <body class="flex flex-col">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      const apiBase = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+      async function checkMaintenance() {
+        try {
+          const response = await fetch(`${apiBase}/public/system`, { cache: "no-store" });
+          if (!response.ok) return;
+          const state = await response.json() as { enabled: boolean; messageEn: string; messageBn: string; estimatedReturnAt: string | null };
+          if (!state.enabled) return;
+          const bengali = document.documentElement.lang.startsWith("bn");
+          const screen = document.createElement("main");
+          screen.setAttribute("role", "status");
+          screen.style.cssText = "min-height:100vh;display:grid;place-content:center;text-align:center;padding:2rem;background:#f8fafc;color:#172033;font-family:system-ui,sans-serif";
+          const title = document.createElement("h1");
+          title.textContent = bengali ? "সাময়িক রক্ষণাবেক্ষণ" : "Scheduled maintenance";
+          const message = document.createElement("p");
+          message.textContent = bengali ? state.messageBn : state.messageEn;
+          screen.append(title, message);
+          if (state.estimatedReturnAt) {
+            const eta = document.createElement("p");
+            eta.textContent = `${bengali ? "আনুমানিক ফিরে আসার সময়:" : "Estimated return:"} ${new Date(state.estimatedReturnAt).toLocaleString(bengali ? "bn-BD" : "en-US")}`;
+            screen.append(eta);
+          }
+          document.body.replaceChildren(screen);
+        } catch { /* Site content remains available if the status API is unreachable. */ }
+      }
+      void checkMaintenance();
+      window.setInterval(() => void checkMaintenance(), 60_000);
+    </script>
+  </body>
+</html>

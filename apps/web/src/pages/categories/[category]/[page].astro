@@ -1,0 +1,6 @@
+---
+import { publicList, type PublicCategory } from "@/lib/public-api";
+export async function getStaticPaths() { const categories = await publicList<PublicCategory>("categories?lang=en"); return categories.map((category) => ({ params: { category: category.slug, page: "1" }, props: { target: `/en/category/${encodeURIComponent(category.slug)}/` } })); }
+const { target } = Astro.props as { target: string };
+---
+<meta http-equiv="refresh" content={`0;url=${target}`} /><p><a href={target}>Continue to Mutho News category page</a></p>

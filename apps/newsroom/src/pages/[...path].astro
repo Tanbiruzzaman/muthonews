@@ -1,0 +1,10 @@
+---
+import App from "../layouts/App";
+import "../styles/global.css";
+import { getTranslations } from "@muthonews/i18n";
+const pageTitle = getTranslations("en").newsroom.brand;
+export function getStaticPaths() {
+  return ["login", "dashboard", "users", "roles", "permissions", "authors", "categories", "media", "articles", "pages", "homepage", "menus", "settings", "system", "audit-logs", "profile", "search", "401", "403", "500"].map((path) => ({ params: { path } }));
+}
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{pageTitle}</title></head><body><App client:load /></body></html>

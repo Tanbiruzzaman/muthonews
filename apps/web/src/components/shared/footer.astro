@@ -1,0 +1,62 @@
+---
+import { SOCIAL_LINKS } from "@/lib/config";
+import PublicMenus from "@/components/shared/PublicMenus.astro";
+import Hashtag from "@/assets/svgs/hashtag.astro";
+import Icon from "../bases/icon.astro";
+import { languageFromPath, localizedPath } from "@/lib/utils/localizedArticle";
+import { getTranslations } from "@muthonews/i18n";
+const language = languageFromPath(Astro.url.pathname);
+const site = getTranslations(language).site;
+---
+
+<footer
+  class="footer border-t border-primary-content/80 dark:border-primary-content/20 py-6"
+>
+  <div class="container">
+    <div class="flex flex-col gap-4">
+      <aside class="flex items-center gap-2">
+        <Hashtag />
+        <p>
+          <strong class="text-lg" data-site-title>{site.title}</strong>
+          <br />
+          <span data-site-tagline>{site.description}</span>
+        </p>
+      </aside>
+      <nav
+        class="flex flex-col gap-4 lg:flex-row lg:flex-wrap text-base lg:text-sm font-semibold"
+      >
+        <PublicMenus group="footer" class="flex flex-wrap gap-4" />
+      </nav>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-4 text-sm" data-site-contact-items hidden>
+      <a data-site-contact-email></a>
+      <a data-site-contact-phone></a>
+      <span data-site-contact-address></span>
+    </div>
+    <div class="divider w-full h-1"></div>
+    <div class="flex flex-col gap-4">
+      <nav>
+        <div class="flex gap-4">
+          <p class="font-bold">{language === "bn" ? "সামাজিক যোগাযোগ মাধ্যম:" : "Social Media:"}</p>
+          <ul class="flex flex-wrap gap-4">
+            {
+              SOCIAL_LINKS.map(({ href, icon, text, target }) => (
+                <li>
+                  <a
+                    href={href}
+                    class="link link-hover"
+                    target={target ?? "_blank"}
+                    title={text}
+                    aria-label={text}
+                  >
+                    <Icon icon={icon} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </div>
+</footer>

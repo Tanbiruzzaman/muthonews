@@ -1,0 +1,9 @@
+---
+import { allPublicArticles } from "@/lib/public-api";
+export async function getStaticPaths() {
+  const articles = await allPublicArticles("en");
+  return [{ params: { page: "1" }, props: { target: "/en/articles/" } }, ...articles.map((article) => ({ params: { page: article.slug }, props: { target: `/en/article/${encodeURIComponent(article.slug)}/` } }))];
+}
+const { target } = Astro.props as { target: string };
+---
+<meta http-equiv="refresh" content={`0;url=${target}`} /><p><a href={target}>Continue to Mutho News</a></p>

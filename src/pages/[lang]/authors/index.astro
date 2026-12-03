@@ -1,6 +1,0 @@
----
-import BaseLayout from "@/layouts/base.astro"; import { getEntry } from "astro:content"; import AuthorCard from "@/components/cards/authorCard.astro"; import { authorsHandler } from "@/lib/handlers/authors"; import type { Language } from "@/lib/utils/localizedArticle";
-export function getStaticPaths() { return ["bn", "en"].map((lang) => ({ params: { lang } })); }
-const lang = Astro.params.lang as Language; const entry = await getEntry("views", "authors"); if (!entry) throw new Error("Authors view missing");
----
-<BaseLayout entry={entry} language={lang}><section class="container py-8"><h1 class="text-3xl font-bold mb-6">{lang === "bn" ? "লেখকবৃন্দ" : "Authors"}</h1><ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">{authorsHandler.allAuthors().map((author) => <AuthorCard author={author} />)}</ul></section></BaseLayout>

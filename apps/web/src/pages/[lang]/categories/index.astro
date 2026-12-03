@@ -1,0 +1,13 @@
+---
+import BaseLayout from "@/layouts/base.astro";
+import { getEntry } from "astro:content";
+import { publicList, type PublicCategory } from "@/lib/public-api";
+import type { Language } from "@/lib/utils/localizedArticle";
+import { getTranslations } from "@muthonews/i18n";
+export function getStaticPaths() { return ["bn", "en"].map((lang) => ({ params: { lang } })); }
+const entry = await getEntry("views", "categories"); if (!entry) throw new Error("Categories view missing");
+const lang = Astro.params.lang as Language;
+const t = getTranslations(lang);
+const categories = await publicList<PublicCategory>(`categories?lang=${lang}`);
+---
+<BaseLayout entry={entry} language={lang}><section class="container py-8"><h1 class="text-3xl font-bold mb-6">{t.navigation.categories}</h1><ul class="grid gap-4 sm:grid-cols-2">{categories.map((category) => <li class="card bg-base-200 p-5"><a href={`/${lang}/categories/${category.slug}`} class="text-xl font-semibold">{category.name}</a></li>)}</ul></section></BaseLayout>

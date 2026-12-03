@@ -1,0 +1,17 @@
+---
+import { getEntry } from "astro:content";
+import ViewPage from "@/components/shared/viewPage.astro";
+
+export function getStaticPaths() {
+  const policies = ["privacy", "terms", "cookie-policy"] as const;
+  return policies.map((policy) => ({ params: { policy } }));
+}
+
+const policies = ["privacy", "terms", "cookie-policy"] as const;
+const policy = Astro.params.policy as (typeof policies)[number];
+const entry = await getEntry("views", policy);
+if (!entry) throw new Error(`Missing ${policy} page content`);
+const titleBn = { privacy: "গোপনীয়তা", terms: "ব্যবহারের শর্তাবলি", "cookie-policy": "কুকি নীতি" }[policy];
+---
+
+<ViewPage entry={entry} language="en" titleBn={titleBn} />

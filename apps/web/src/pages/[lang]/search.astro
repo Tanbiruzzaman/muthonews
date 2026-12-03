@@ -1,0 +1,44 @@
+---
+import PublicPage from "@/layouts/public-page.astro";
+export function getStaticPaths() { return ["bn", "en"].map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as "en" | "bn";
+const api = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+const title = lang === "bn" ? "অনুসন্ধান" : "Search";
+---
+<PublicPage lang={lang} title={title} description={lang === "bn" ? "মুঠো নিউজে সংবাদ খুঁজুন" : "Search Mutho News articles"}>
+  <section class="container mx-auto max-w-4xl px-4 py-10" data-api={api} data-language={lang}>
+    <h1 class="mb-6 text-3xl font-bold">{title}</h1>
+    <form id="public-search-form" class="mb-6 flex gap-2"><input id="public-search-query" class="input input-bordered min-w-0 flex-1" type="search" required maxlength="160" aria-label={title} /><button class="btn btn-primary" type="submit">{lang === "bn" ? "খুঁজুন" : "Search"}</button></form>
+    <p id="public-search-status" role="status" aria-live="polite"></p><ul id="public-search-results" class="space-y-5"></ul>
+  </section>
+</PublicPage>
+<script>
+  const section = document.querySelector<HTMLElement>("[data-api]");
+  const form = document.querySelector<HTMLFormElement>("#public-search-form");
+  const input = document.querySelector<HTMLInputElement>("#public-search-query");
+  const status = document.querySelector<HTMLElement>("#public-search-status");
+  const results = document.querySelector<HTMLUListElement>("#public-search-results");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!section || !input || !status || !results || !input.value.trim()) return;
+    const lang = section.dataset.language ?? "en";
+    status.textContent = lang === "bn" ? "অনুসন্ধান চলছে…" : "Searching…";
+    results.replaceChildren();
+    try {
+      const query = new URLSearchParams({ q: input.value.trim(), lang });
+      const response = await fetch(`${section.dataset.api}/public/search?${query}`);
+      if (!response.ok) throw new Error(`Search failed (${response.status})`);
+      const data = await response.json() as { items: Array<{ title: string; summary: string | null; slug: string }> };
+      for (const article of data.items) {
+        const item = document.createElement("li"); item.className = "border-b pb-4";
+        const link = document.createElement("a"); link.className = "text-xl font-semibold"; link.href = `/${lang}/article/${encodeURIComponent(article.slug)}/`; link.textContent = article.title;
+        item.append(link);
+        if (article.summary) { const summary = document.createElement("p"); summary.className = "mt-2"; summary.textContent = article.summary; item.append(summary); }
+        results.append(item);
+      }
+      status.textContent = data.items.length ? (lang === "bn" ? `${data.items.length}টি সংবাদ পাওয়া গেছে` : `${data.items.length} articles found`) : (lang === "bn" ? "কোনো সংবাদ পাওয়া যায়নি" : "No articles found");
+    } catch {
+      status.textContent = lang === "bn" ? "অনুসন্ধান করা যায়নি। পরে আবার চেষ্টা করুন।" : "Search is unavailable. Please try again later.";
+    }
+  });
+</script>

@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from "astro";
+import PublicPage from "@/layouts/public-page.astro";
+import ContentLayout from "@/layouts/content.astro";
+import { allPublicArticles, type PublicArticle } from "@/lib/public-api";
+import { renderMarkdown } from "@/lib/utils/renderMarkdown";
+export const getStaticPaths = (async () => Promise.all((["en", "bn"] as const).map(async (lang) => (await allPublicArticles(lang)).map((article) => ({ params: { lang, id: article.slug }, props: { article, lang } })))).then((groups) => groups.flat())) satisfies GetStaticPaths;
+const { article, lang } = Astro.props as { article: PublicArticle; lang: "en" | "bn" };
+const html = renderMarkdown(article.body);
+---
+<PublicPage lang={lang} title={article.seoTitle || article.title} description={article.seoDescription || article.summary || article.title} image={article.featuredImage?.url} type="article" publishedAt={article.publishedAt} lastModified={article.lastModified} authors={article.authors.map((author) => ({ name: author.name, link: author.slug }))}>
+  <article class="container mx-auto max-w-4xl px-4 py-10"><h1 class="mb-4 text-4xl font-bold">{article.title}</h1>{article.summary && <p class="mb-5 text-xl text-base-content/75">{article.summary}</p>}
+    <div class="mb-6 flex flex-wrap gap-3 text-sm">{article.authors.map((author) => <a href={`/${lang}/author/${author.slug}/`}>{author.name}</a>)}{article.publishedAt && <time datetime={article.publishedAt}>{new Date(article.publishedAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US", { dateStyle: "long" })}</time>}{article.categories.map((category) => <a class="badge badge-outline" href={`/${lang}/category/${category.slug}/`}>{category.name}</a>)}</div>
+    {article.featuredImage && <figure class="mb-8"><img class="w-full rounded-lg object-cover" src={article.featuredImage.url} alt={article.featuredImage.alt || article.title} width={article.featuredImage.width ?? undefined} height={article.featuredImage.height ?? undefined} sizes="(max-width: 768px) 100vw, 896px" loading="lazy" decoding="async" />{(article.featuredImage.caption || article.featuredImage.credit) && <figcaption class="mt-2 text-sm">{article.featuredImage.caption}{article.featuredImage.credit && <span>{article.featuredImage.caption ? " · " : ""}{article.featuredImage.credit}</span>}</figcaption>}</figure>}
+    <ContentLayout><div class="prose md:prose-lg" set:html={html} /></ContentLayout>
+  </article>
+</PublicPage>

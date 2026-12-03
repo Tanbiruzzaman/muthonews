@@ -1,0 +1,23 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "@/layouts/base.astro";
+import ContentLayout from "@/layouts/content.astro";
+import type { Entry } from "@/lib/types";
+import type { Language } from "@/lib/utils/localizedArticle";
+
+type Props = {
+  entry: Entry;
+  language: Language;
+  titleBn?: string;
+};
+
+const { entry, language, titleBn } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout entry={entry} language={language}>
+  <ContentLayout>
+    <h1 class="text-3xl font-bold">{language === "bn" ? titleBn ?? entry.data.title : entry.data.title}</h1>
+    <Content />
+  </ContentLayout>
+</BaseLayout>

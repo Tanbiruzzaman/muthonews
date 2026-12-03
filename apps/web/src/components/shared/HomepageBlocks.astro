@@ -1,0 +1,42 @@
+---
+const { language } = Astro.props as { language: "en" | "bn" };
+const api = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1");
+---
+<div id="homepage-blocks" class="homepage-blocks" data-api={api} data-language={language} aria-live="polite"></div>
+<script>
+  type Article = { title: string; summary: string | null; slug: string; featuredImage: { url: string; alt: string } | null };
+  type Block = { type: string; title: string; articles: Article[] };
+  const root = document.querySelector<HTMLElement>("#homepage-blocks");
+  if (root) {
+    const api = root.dataset.api!;
+    const lang = root.dataset.language!;
+    fetch(`${api}/public/homepage?lang=${lang}`).then((response) => {
+      if (!response.ok) throw new Error("Homepage is unavailable");
+      return response.json() as Promise<{ blocks: Block[] }>;
+    }).then(async ({ blocks }) => {
+      const hydrated = await Promise.all(blocks.map(async (block) => {
+        if (block.type !== "BREAKING_NEWS") return block;
+        const response = await fetch(`${api}/public/breaking-news?lang=${lang}`);
+        const breaking = response.ok ? await response.json() : null;
+        return { ...block, articles: breaking ? [{ title: breaking.title, summary: breaking.summary, slug: breaking.slug, featuredImage: breaking.image ? { url: breaking.image, alt: "" } : null }] : [] };
+      }));
+      root.replaceChildren(...hydrated.map((block) => {
+        const section = document.createElement("section");
+        section.className = "homepage-content-block";
+        const heading = document.createElement("h2"); heading.textContent = block.title; section.append(heading);
+        const list = document.createElement("div"); list.className = "homepage-article-grid";
+        for (const article of block.articles) {
+          const card = document.createElement("article"); card.className = "homepage-article-card";
+          if (article.featuredImage) { const image = document.createElement("img"); image.src = new URL(article.featuredImage.url, api).href; image.alt = article.featuredImage.alt; image.loading = "lazy"; card.append(image); }
+          const link = document.createElement("a"); link.href = `/${lang}/article/${encodeURIComponent(article.slug)}`; link.textContent = article.title; card.append(link);
+          if (article.summary) { const summary = document.createElement("p"); summary.textContent = article.summary; card.append(summary); }
+          list.append(card);
+        }
+        section.append(list); return section;
+      }));
+    }).catch(() => { root!.textContent = ""; });
+  }
+</script>
+<style>
+  .homepage-blocks{max-width:1200px;margin:0 auto;padding:1.5rem 1rem}.homepage-content-block{margin:0 0 3rem}.homepage-content-block h2{font-size:1.7rem;margin:0 0 1rem}.homepage-article-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.25rem}.homepage-article-card{border:1px solid #e5e7eb;border-radius:.75rem;overflow:hidden;padding:1rem}.homepage-article-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.5rem}.homepage-article-card a{display:block;color:inherit;font-size:1.2rem;font-weight:700;text-decoration:none;margin:.75rem 0}.homepage-article-card p{color:#64748b;line-height:1.6}
+</style>

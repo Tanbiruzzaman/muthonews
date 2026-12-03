@@ -1,0 +1,7 @@
+---
+import App from "../layouts/App";
+import "../styles/global.css";
+import { getTranslations } from "@muthonews/i18n";
+const pageTitle = getTranslations("en").newsroom.brand;
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#f8fafc"/><title>{pageTitle}</title></head><body><App client:load /></body></html>

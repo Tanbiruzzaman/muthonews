@@ -1,0 +1,741 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum ArticleStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AuthorType {
+  PERSON
+  ORGANIZATION
+  AGENCY
+}
+
+enum CategoryStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  INACTIVE
+}
+
+enum MediaStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  ARCHIVED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+  OTHER
+}
+
+enum FeaturedMediaMode {
+  SHARED
+  LANGUAGE_SPECIFIC
+}
+
+model User {
+  id                      String                  @id @default(uuid()) @db.Uuid
+  username                String                  @unique @db.VarChar(80)
+  email                   String                  @unique @db.VarChar(320)
+  passwordHash            String                  @map("password_hash") @db.VarChar(255)
+  status                  RecordStatus            @default(ACTIVE)
+  deletedAt               DateTime?               @map("deleted_at")
+  createdAt               DateTime                @default(now()) @map("created_at")
+  updatedAt               DateTime                @updatedAt @map("updated_at")
+  lastLoginAt             DateTime?               @map("last_login_at")
+  roles                   UserRole[]
+  authors                 UserAuthor[]
+  createdArticles         Article[]               @relation("ArticleCreator")
+  publishedArticles       Article[]               @relation("ArticlePublisher")
+  scheduledArticles       Article[]               @relation("ArticleScheduler")
+  editedArticles          ArticleEditor[]
+  uploadedMedia           Media[]
+  approvedMedia           Media[]                 @relation("MediaApprover")
+  auditLogs               AuditLog[]
+  hiddenAuditLogs         AuditLog[]              @relation("AuditLogHider")
+  refreshTokens           RefreshToken[]
+  notifications           NotificationRecipient[]
+  notificationPreferences NotificationPreference?
+
+  @@index([deletedAt, status])
+  @@map("users")
+}
+
+model Author {
+  id            String       @id @default(uuid()) @db.Uuid
+  slug          String       @unique @db.VarChar(180)
+  englishName   String       @map("english_name") @db.VarChar(200)
+  bengaliName   String       @map("bengali_name") @db.VarChar(200)
+  englishBio    String?      @map("english_bio") @db.Text
+  bengaliBio    String?      @map("bengali_bio") @db.Text
+  avatarMediaId String?      @map("avatar_media_id") @db.Uuid
+  type          AuthorType   @default(PERSON)
+  status        RecordStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  avatar        Media?       @relation("AuthorAvatar", fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  users         UserAuthor[]
+  articles      Article[]
+  coArticles    ArticleAuthor[]
+  menuItems     MenuItem[]
+
+  @@map("authors")
+}
+
+model UserAuthor {
+  userId     String   @map("user_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at")
+  assignedBy String?  @map("assigned_by") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  author     Author   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@id([userId, authorId])
+  @@index([authorId])
+  @@map("user_authors")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique @db.VarChar(120)
+  description String?          @db.Text
+  status      RecordStatus     @default(ACTIVE)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId     String   @map("user_id") @db.Uuid
+  roleId     String   @map("role_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at")
+  assignedBy String?  @map("assigned_by") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique @db.VarChar(160)
+  description String?          @db.Text
+  status      RecordStatus     @default(ACTIVE)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  assignedAt   DateTime   @default(now()) @map("assigned_at")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model Article {
+  id                    String               @id @default(uuid()) @db.Uuid
+  status                ArticleStatus        @default(DRAFT)
+  creatorUserId         String               @map("creator_user_id") @db.Uuid
+  publisherUserId       String?              @map("publisher_user_id") @db.Uuid
+  scheduledByUserId     String?              @map("scheduled_by_user_id") @db.Uuid
+  scheduledAt           DateTime?            @map("scheduled_at")
+  publishedAt           DateTime?            @map("published_at")
+  rejectionReason       String?              @map("rejection_reason") @db.Text
+  featuredMediaMode     FeaturedMediaMode    @default(SHARED) @map("featured_media_mode")
+  featuredMediaSharedId String?              @map("featured_media_shared_id") @db.Uuid
+  featuredMediaEnId     String?              @map("featured_media_en_id") @db.Uuid
+  featuredMediaBnId     String?              @map("featured_media_bn_id") @db.Uuid
+  authorId              String?              @map("author_id") @db.Uuid
+  createdAt             DateTime             @default(now()) @map("created_at")
+  updatedAt             DateTime             @updatedAt @map("updated_at")
+  deletedAt             DateTime?            @map("deleted_at")
+  breakingEnabled       Boolean              @default(false) @map("breaking_enabled")
+  breakingPriority      Int                  @default(0) @map("breaking_priority")
+  breakingStartAt       DateTime?            @map("breaking_start_at")
+  breakingEndAt         DateTime?            @map("breaking_end_at")
+  breakingTitleEn       String?              @map("breaking_title_en") @db.VarChar(300)
+  breakingTitleBn       String?              @map("breaking_title_bn") @db.VarChar(300)
+  creatorUser           User                 @relation("ArticleCreator", fields: [creatorUserId], references: [id], onDelete: Restrict)
+  publisherUser         User?                @relation("ArticlePublisher", fields: [publisherUserId], references: [id], onDelete: SetNull)
+  scheduledByUser       User?                @relation("ArticleScheduler", fields: [scheduledByUserId], references: [id], onDelete: SetNull)
+  author                Author?              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  featuredMediaShared   Media?               @relation("ArticleFeaturedShared", fields: [featuredMediaSharedId], references: [id], onDelete: Restrict)
+  featuredMediaEn       Media?               @relation("ArticleFeaturedEn", fields: [featuredMediaEnId], references: [id], onDelete: Restrict)
+  featuredMediaBn       Media?               @relation("ArticleFeaturedBn", fields: [featuredMediaBnId], references: [id], onDelete: Restrict)
+  translations          ArticleTranslation[]
+  editors               ArticleEditor[]
+  coAuthors             ArticleAuthor[]
+  categories            ArticleCategory[]
+  media                 ArticleMedia[]
+
+  @@index([status, updatedAt])
+  @@index([status, scheduledAt])
+  @@index([deletedAt])
+  @@index([authorId, status])
+  @@index([breakingEnabled, breakingPriority, publishedAt])
+  @@map("articles")
+}
+
+model Page {
+  id String @id @default(uuid()) @db.Uuid
+  slug String @unique @db.VarChar(220)
+  titleBn String @map("title_bn") @db.VarChar(300)
+  titleEn String @map("title_en") @db.VarChar(300)
+  contentBn String @map("content_bn") @db.Text
+  contentEn String @map("content_en") @db.Text
+  summaryBn String? @map("summary_bn") @db.Text
+  summaryEn String? @map("summary_en") @db.Text
+  seoTitleBn String? @map("seo_title_bn") @db.VarChar(300)
+  seoTitleEn String? @map("seo_title_en") @db.VarChar(300)
+  seoDescriptionBn String? @map("seo_description_bn") @db.Text
+  seoDescriptionEn String? @map("seo_description_en") @db.Text
+  status PageStatus @default(DRAFT)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@index([status, updatedAt])
+  @@map("pages")
+}
+
+model ArticleTranslation {
+  id             String  @id @default(uuid()) @db.Uuid
+  articleId      String  @map("article_id") @db.Uuid
+  languageCode   String  @map("language_code") @db.VarChar(2)
+  title          String? @db.VarChar(300)
+  summary        String? @db.Text
+  body           String? @db.Text
+  seoTitle       String? @map("seo_title") @db.VarChar(300)
+  seoDescription String? @map("seo_description") @db.Text
+  slug           String  @db.VarChar(220)
+  article        Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, languageCode])
+  @@unique([languageCode, slug])
+  @@index([languageCode])
+  @@map("article_translations")
+}
+
+model ArticleEditor {
+  articleId     String   @map("article_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  firstEditedAt DateTime @default(now()) @map("first_edited_at")
+  lastEditedAt  DateTime @updatedAt @map("last_edited_at")
+  article       Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, userId])
+  @@index([userId, lastEditedAt])
+  @@map("article_editors")
+}
+
+model ArticleAuthor {
+  articleId   String  @map("article_id") @db.Uuid
+  authorId    String  @map("author_id") @db.Uuid
+  displayOrder Int    @default(0) @map("display_order")
+  article     Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  author      Author  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, authorId])
+  @@index([authorId, displayOrder])
+  @@map("article_authors")
+}
+
+model Category {
+  id                String                @id @default(uuid()) @db.Uuid
+  slug              String                @unique @db.VarChar(180)
+  status            CategoryStatus        @default(PENDING)
+  parentId          String?               @map("parent_id") @db.Uuid
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+  translations      CategoryTranslation[]
+  parent            Category?             @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children          Category[]            @relation("CategoryHierarchy")
+  articleCategories ArticleCategory[]
+  menuItems         MenuItem[]
+
+  @@index([parentId, status])
+  @@map("categories")
+}
+
+model HomepageBlock {
+  id           String   @id @default(uuid()) @db.Uuid
+  type         String   @db.VarChar(80)
+  enabled      Boolean  @default(true)
+  displayOrder Int      @default(0) @map("display_order")
+  titleEn      String   @default("") @map("title_en") @db.VarChar(200)
+  titleBn      String   @default("") @map("title_bn") @db.VarChar(200)
+  articleLimit Int      @default(6) @map("article_limit")
+  config       Json     @default("{}") @db.JsonB
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([enabled, displayOrder])
+  @@map("homepage_blocks")
+}
+
+enum MenuType {
+  MAIN
+  TOP
+  FOOTER
+  MOBILE
+}
+
+model Menu {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String     @db.VarChar(160)
+  type      MenuType   @unique
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  items     MenuItem[]
+
+  @@map("menus")
+}
+
+model MenuItem {
+  id           String     @id @default(uuid()) @db.Uuid
+  menuId       String     @map("menu_id") @db.Uuid
+  parentId     String?    @map("parent_id") @db.Uuid
+  displayOrder Int        @default(0) @map("display_order")
+  enabled      Boolean    @default(true)
+  openInNewTab Boolean    @default(false) @map("open_in_new_tab")
+  labelEn      String     @map("label_en") @db.VarChar(200)
+  labelBn      String     @map("label_bn") @db.VarChar(200)
+  internalRoute String?   @map("internal_route") @db.VarChar(500)
+  categoryId   String?    @map("category_id") @db.Uuid
+  authorId     String?    @map("author_id") @db.Uuid
+  externalUrl  String?    @map("external_url") @db.VarChar(2000)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  menu         Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent       MenuItem?  @relation("MenuItemTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     MenuItem[] @relation("MenuItemTree")
+  category     Category?  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author       Author?    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([menuId, parentId, displayOrder])
+  @@map("menu_items")
+}
+
+model CategoryTranslation {
+  id              String   @id @default(uuid()) @db.Uuid
+  categoryId      String   @map("category_id") @db.Uuid
+  languageCode    String   @map("language_code") @db.VarChar(5)
+  name            String   @db.VarChar(200)
+  description     String?  @db.Text
+  metaTitle       String?  @map("meta_title") @db.VarChar(300)
+  metaDescription String?  @map("meta_description") @db.Text
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, languageCode])
+  @@map("category_translations")
+}
+
+model ArticleCategory {
+  articleId  String   @map("article_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at")
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, categoryId])
+  @@index([categoryId, articleId])
+  @@map("article_categories")
+}
+
+model Media {
+  id               String             @id @default(uuid()) @db.Uuid
+  storageKey       String             @unique @map("storage_key") @db.VarChar(1024)
+  publicUrl        String             @map("public_url") @db.VarChar(2048)
+  originalFilename String             @map("original_filename") @db.VarChar(255)
+  storedFilename   String             @map("stored_filename") @db.VarChar(255)
+  mimeType         String             @map("mime_type") @db.VarChar(160)
+  extension        String             @db.VarChar(20)
+  fileSize         BigInt             @map("file_size")
+  checksum         String?            @unique @db.VarChar(64)
+  status           MediaStatus        @default(PENDING)
+  mediaType        MediaType          @map("media_type")
+  width            Int?
+  height           Int?
+  focusX           Float?             @map("focus_x")
+  focusY           Float?             @map("focus_y")
+  credit           String?            @db.VarChar(300)
+  copyright        String?            @db.VarChar(500)
+  source           String?            @db.VarChar(1000)
+  license          String?            @db.VarChar(300)
+  uploadedById     String             @map("uploaded_by") @db.Uuid
+  approvedById     String?            @map("approved_by") @db.Uuid
+  approvedAt       DateTime?          @map("approved_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  uploadedBy       User               @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  approvedBy       User?              @relation("MediaApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  translations     MediaTranslation[]
+  authorAvatars    Author[]           @relation("AuthorAvatar")
+  articles         ArticleMedia[]
+  featuredShared   Article[]          @relation("ArticleFeaturedShared")
+  featuredEn       Article[]          @relation("ArticleFeaturedEn")
+  featuredBn       Article[]          @relation("ArticleFeaturedBn")
+
+  @@index([uploadedById, createdAt])
+  @@index([status, mediaType, createdAt])
+  @@map("media")
+}
+
+model MediaTranslation {
+  id           String  @id @default(uuid()) @db.Uuid
+  mediaId      String  @map("media_id") @db.Uuid
+  languageCode String  @map("language_code") @db.VarChar(5)
+  altText      String? @map("alt_text") @db.VarChar(500)
+  caption      String? @db.Text
+  media        Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaId, languageCode])
+  @@map("media_translations")
+}
+
+model ArticleMedia {
+  articleId  String   @map("article_id") @db.Uuid
+  mediaId    String   @map("media_id") @db.Uuid
+  attachedAt DateTime @default(now()) @map("attached_at")
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  media      Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, mediaId])
+  @@index([mediaId, articleId])
+  @@map("article_media")
+}
+
+model AuditLog {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String?   @map("user_id") @db.Uuid
+  action     String    @db.VarChar(160)
+  entityType String    @map("entity_type") @db.VarChar(120)
+  entityId   String?   @map("entity_id") @db.VarChar(120)
+  metadata   Json      @default("{}") @db.JsonB
+  createdAt  DateTime  @default(now()) @map("created_at")
+  hiddenAt   DateTime? @map("hidden_at")
+  hiddenById String?   @map("hidden_by") @db.Uuid
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  hiddenBy   User?     @relation("AuditLogHider", fields: [hiddenById], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  userId    String    @map("user_id") @db.Uuid
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+// A single typed-by-contract settings document. Each section is validated at
+// the API boundary with SettingsSchema; section columns keep the schema extensible
+// without an untyped key/value table.
+model GeneralSettings {
+  id              Int      @id @default(1)
+  siteTitleEn     String   @default("Mutho News") @map("site_title_en") @db.VarChar(120)
+  siteTitleBn     String   @default("মুঠো নিউজ") @map("site_title_bn") @db.VarChar(120)
+  siteTaglineEn   String   @default("News and perspectives") @map("site_tagline_en") @db.VarChar(2000)
+  siteTaglineBn   String   @default("সংবাদ ও দৃষ্টিভঙ্গি") @map("site_tagline_bn") @db.VarChar(2000)
+  siteLogo        String   @default("") @map("site_logo") @db.VarChar(2048)
+  favicon         String   @default("") @db.VarChar(2048)
+  contactEmail    String   @default("") @map("contact_email") @db.VarChar(320)
+  contactPhone    String   @default("") @map("contact_phone") @db.VarChar(40)
+  officeAddressEn String   @default("") @map("office_address_en") @db.VarChar(2000)
+  officeAddressBn String   @default("") @map("office_address_bn") @db.VarChar(2000)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("general_settings")
+}
+
+model BrandingSettings {
+  id                      Int      @id @default(1)
+  primaryLogo             String   @default("") @map("primary_logo") @db.VarChar(2048)
+  secondaryLogo           String   @default("") @map("secondary_logo") @db.VarChar(2048)
+  darkModeLogo            String   @default("") @map("dark_mode_logo") @db.VarChar(2048)
+  appleTouchIcon          String   @default("") @map("apple_touch_icon") @db.VarChar(2048)
+  defaultSocialShareImage String   @default("") @map("default_social_share_image") @db.VarChar(2048)
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  @@map("branding_settings")
+}
+
+model LocalizationSettings {
+  id                 Int      @id @default(1)
+  defaultLanguage    String   @default("en") @map("default_language") @db.VarChar(5)
+  supportedLanguages String[] @default(["en", "bn"]) @map("supported_languages")
+  timezone           String   @default("Asia/Dhaka") @db.VarChar(100)
+  dateFormat         String   @default("yyyy-MM-dd") @map("date_format") @db.VarChar(40)
+  timeFormat         String   @default("24h") @map("time_format") @db.VarChar(4)
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("localization_settings")
+}
+
+model SeoSettings {
+  id                       Int      @id @default(1)
+  defaultMetaTitleEn       String   @default("Mutho News") @map("default_meta_title_en") @db.VarChar(300)
+  defaultMetaTitleBn       String   @default("মুঠো নিউজ") @map("default_meta_title_bn") @db.VarChar(300)
+  defaultMetaDescriptionEn String   @default("News and perspectives.") @map("default_meta_description_en") @db.VarChar(2000)
+  defaultMetaDescriptionBn String   @default("সংবাদ ও দৃষ্টিভঙ্গি।") @map("default_meta_description_bn") @db.VarChar(2000)
+  defaultOpenGraphImage    String   @default("") @map("default_open_graph_image") @db.VarChar(2048)
+  defaultTwitterCardImage  String   @default("") @map("default_twitter_card_image") @db.VarChar(2048)
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("seo_settings")
+}
+
+model PublishingSettings {
+  id                       Int      @id @default(1)
+  defaultArticleStatus     String   @default("DRAFT") @map("default_article_status") @db.VarChar(20)
+  requireEditorialReview   Boolean  @default(true) @map("require_editorial_review")
+  allowScheduledPublishing Boolean  @default(true) @map("allow_scheduled_publishing")
+  autoSaveInterval         Int      @default(30) @map("auto_save_interval")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("publishing_settings")
+}
+
+model MediaSettings {
+  id                         Int             @id @default(1)
+  maximumUploadSize          Int             @default(20) @map("maximum_upload_size")
+  allowedImageTypes          String[]        @default(["image/jpeg", "image/png", "image/webp"]) @map("allowed_image_types")
+  allowedFileTypes           String[]        @default(["application/pdf"]) @map("allowed_file_types")
+  automaticImageOptimization Boolean         @default(true) @map("automatic_image_optimization")
+  automaticWebpGeneration    Boolean         @default(true) @map("automatic_webp_generation")
+  updatedAt                  DateTime        @updatedAt @map("updated_at")
+  thumbnailSizes             ThumbnailSize[]
+
+  @@map("media_settings")
+}
+
+model ThumbnailSize {
+  id         Int           @id @default(autoincrement())
+  settingsId Int           @default(1) @map("settings_id")
+  name       String        @db.VarChar(40)
+  width      Int
+  height     Int
+  settings   MediaSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+
+  @@unique([settingsId, name])
+  @@map("thumbnail_sizes")
+}
+
+model SecuritySettings {
+  id                         Int      @id @default(1)
+  sessionLifetime            Int      @default(1440) @map("session_lifetime")
+  maximumFailedLoginAttempts Int      @default(5) @map("maximum_failed_login_attempts")
+  minimumPasswordLength      Int      @default(12) @map("minimum_password_length")
+  requirePasswordUppercase   Boolean  @default(true) @map("require_password_uppercase")
+  requirePasswordNumber      Boolean  @default(true) @map("require_password_number")
+  requirePasswordSymbol      Boolean  @default(false) @map("require_password_symbol")
+  passwordExpiry             Int?     @map("password_expiry")
+  forceHttps                 Boolean  @default(true) @map("force_https")
+  trustedProxyConfiguration  String[] @default([]) @map("trusted_proxy_configuration")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  @@map("security_settings")
+}
+
+model NotificationSettings {
+  id                               Int      @id @default(1)
+  defaultEmailNotificationsEnabled Boolean  @default(true) @map("default_email_notifications_enabled")
+  defaultInAppNotificationsEnabled Boolean  @default(true) @map("default_in_app_notifications_enabled")
+  notificationRetentionPeriod      Int      @default(90) @map("notification_retention_period")
+  updatedAt                        DateTime @updatedAt @map("updated_at")
+
+  @@map("notification_settings")
+}
+
+model AuditSettings {
+  id                   Int      @id @default(1)
+  auditRetentionPeriod Int      @default(365) @map("audit_retention_period")
+  enableAuditExport    Boolean  @default(true) @map("enable_audit_export")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("audit_settings")
+}
+
+model ApiSettings {
+  id                     Int      @id @default(1)
+  publicApiEnabled       Boolean  @default(true) @map("public_api_enabled")
+  rateLimitWindowSeconds Int      @default(60) @map("rate_limit_window_seconds")
+  rateLimitMaxRequests   Int      @default(120) @map("rate_limit_max_requests")
+  corsOrigins            String[] @default(["http://localhost:4321", "https://muthonews.com", "https://newsroom.muthonews.com"]) @map("cors_origins")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  @@map("api_settings")
+}
+
+model SystemSettings {
+  id                    Int       @id @default(1)
+  maintenanceEnabled    Boolean   @default(false) @map("maintenance_enabled")
+  maintenanceMessageEn  String    @default("We’ll be back soon.") @map("maintenance_message_en") @db.VarChar(2000)
+  maintenanceMessageBn  String    @default("আমরা শীঘ্রই ফিরে আসব।") @map("maintenance_message_bn") @db.VarChar(2000)
+  allowAdministrators   Boolean   @default(true) @map("allow_administrators")
+  estimatedReturnAt     DateTime? @map("estimated_return_at")
+  storageWarningPercent Int       @default(80) @map("storage_warning_percent")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+  SMS
+  WEBHOOK
+}
+
+model NotificationTemplate {
+  id            String                @id @default(uuid()) @db.Uuid
+  type          String                @unique @db.VarChar(160)
+  titleEn       String                @map("title_en") @db.VarChar(300)
+  bodyEn        String                @map("body_en") @db.Text
+  titleBn       String                @map("title_bn") @db.VarChar(300)
+  bodyBn        String                @map("body_bn") @db.Text
+  variables     String[]              @default([])
+  channels      NotificationChannel[] @default([IN_APP])
+  mandatory     Boolean               @default(false)
+  enabled       Boolean               @default(true)
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+  notifications Notification[]
+
+  @@map("notification_templates")
+}
+
+model Notification {
+  id         String                  @id @default(uuid()) @db.Uuid
+  type       String                  @db.VarChar(160)
+  templateId String?                 @map("template_id") @db.Uuid
+  payload    Json                    @default("{}") @db.JsonB
+  createdAt  DateTime                @default(now()) @map("created_at")
+  template   NotificationTemplate?   @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  recipients NotificationRecipient[]
+
+  @@index([type, createdAt])
+  @@map("notifications")
+}
+
+model NotificationRecipient {
+  notificationId String              @map("notification_id") @db.Uuid
+  userId         String              @map("user_id") @db.Uuid
+  channel        NotificationChannel
+  deliveredAt    DateTime?           @map("delivered_at")
+  readAt         DateTime?           @map("read_at")
+  error          String?             @db.Text
+  notification   Notification        @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId, channel])
+  @@index([userId, readAt, notificationId])
+  @@map("notification_recipients")
+}
+
+model NotificationPreference {
+  userId        String   @id @map("user_id") @db.Uuid
+  inApp         Boolean  @default(true) @map("in_app")
+  email         Boolean  @default(true)
+  push          Boolean  @default(false)
+  sms           Boolean  @default(false)
+  webhook       Boolean  @default(false)
+  disabledTypes String[] @default([]) @map("disabled_types")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+enum EventProcessingStatus {
+  PENDING    @map("pending")
+  PROCESSING @map("processing")
+  COMPLETED  @map("completed")
+  FAILED     @map("failed")
+
+  @@map("event_processing_status")
+}
+
+model DomainEventRecord {
+  id            String                 @id @db.Uuid
+  type          String                 @db.VarChar(160)
+  payload       Json                   @db.JsonB
+  status        EventProcessingStatus  @default(PENDING)
+  attemptCount  Int                    @default(0) @map("attempt_count")
+  processedAt   DateTime?              @map("processed_at")
+  lastError     String?                @map("last_error") @db.Text
+  createdAt     DateTime               @default(now()) @map("created_at")
+  nextAttemptAt DateTime?              @map("next_attempt_at")
+  lockedAt      DateTime?              @map("locked_at")
+  actorId       String?                @map("actor_id") @db.Uuid
+  consumers     EventConsumerReceipt[]
+
+  @@index([status, nextAttemptAt, createdAt])
+  @@map("domain_events")
+}
+
+model EventConsumerReceipt {
+  id            String                @id @default(uuid()) @db.Uuid
+  eventId       String                @map("event_id") @db.Uuid
+  consumerName  String                @map("consumer_name") @db.VarChar(120)
+  status        EventProcessingStatus @default(PENDING)
+  attemptCount  Int                   @default(0) @map("attempt_count")
+  processedAt   DateTime?             @map("processed_at")
+  lastError     String?               @map("last_error") @db.Text
+  nextAttemptAt DateTime?             @map("next_attempt_at")
+  lockedAt      DateTime?             @map("locked_at")
+  event         DomainEventRecord     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, consumerName])
+  @@index([status, nextAttemptAt])
+  @@map("event_consumer_receipts")
+}

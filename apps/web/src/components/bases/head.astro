@@ -1,0 +1,165 @@
+---
+import "@/styles/global.css";
+import "@fontsource/source-sans-pro/400.css";
+import "@fontsource/source-sans-pro/600.css";
+import "@fontsource/source-sans-pro/700.css";
+import "@fontsource-variable/source-serif-4";
+import { ClientRouter } from "astro:transitions";
+import { SITE } from "@/lib/config";
+import { getTranslations, type Language } from "@muthonews/i18n";
+import { localizedPath, languageFromPath } from "@/lib/utils/localizedArticle";
+import type { ArticleMeta, Meta } from "@/lib/types";
+
+type Props = {
+  meta: Meta | ArticleMeta;
+  language?: Language;
+  jsonLd?: Record<string, unknown>;
+  alternates?: Partial<Record<Language, string>>;
+};
+
+const { meta, language = languageFromPath(Astro.url.pathname), jsonLd, alternates } = Astro.props;
+const site = getTranslations(language).site;
+
+// Type guard to check if props is ArticleMeta
+const isArticleMeta = (props: Props["meta"]): props is ArticleMeta =>
+  props.type === "article";
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/bn" || Astro.url.pathname === "/bn/";
+
+const OGImage = new URL(meta.ogImage, Astro.url).href;
+const hasLanguagePrefix = /^\/(en|bn)(?=\/|$)/.test(Astro.url.pathname);
+const defaultAlternatePath = hasLanguagePrefix ? Astro.url.pathname.replace(/^\/(en|bn)(?=\/|$)/, (prefix) => prefix === "/bn" ? "/en" : "/bn") : undefined;
+const alternatePaths: Partial<Record<Language, string>> = alternates ?? (defaultAlternatePath ? { en: language === "en" ? Astro.url.pathname : defaultAlternatePath, bn: language === "bn" ? Astro.url.pathname : defaultAlternatePath } : {});
+const alternateUrls = Object.entries(alternatePaths).filter((entry): entry is [Language, string] => Boolean(entry[1])).map(([lang, path]) => ({ lang, url: new URL(path, Astro.site).href }));
+const organizationJsonLd = { "@context": "https://schema.org", "@type": "Organization", name: site.title, url: new URL("/", Astro.site).href };
+const websiteJsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: site.title, url: new URL("/", Astro.site).href, inLanguage: language };
+const breadcrumbParts = Astro.url.pathname.split("/").filter(Boolean).filter((part) => part !== "en" && part !== "bn");
+const breadcrumbJsonLd = breadcrumbParts.length ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.title, item: new URL(`/${language}/`, Astro.site).href }, ...breadcrumbParts.map((part, index) => ({ "@type": "ListItem", position: index + 2, name: decodeURIComponent(part).replace(/[-_]/g, " "), item: new URL(`/${language}/${breadcrumbParts.slice(0, index + 1).join("/")}/`, Astro.site).href }))] } : null;
+const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+---
+
+<head>
+  <!-- Global Metadata -->
+  <meta charset={SITE.charset} />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="generator" content={Astro.generator} />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" data-dynamic-favicon href="/favicon.svg" />
+  <meta name="apple-mobile-web-app-title" content={site.title} />
+  <link rel="manifest" href={localizedPath("/site.webmanifest", language)} />
+
+  <!-- RSS & Sitemap -->
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    title={site.title}
+    href={new URL("rss.xml", Astro.site)}
+  />
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href={canonicalURL} />
+  {alternateUrls.map(({ lang, url }) => <link rel="alternate" hreflang={lang} href={url} />)}
+  {alternatePaths.en && <link rel="alternate" hreflang="x-default" href={new URL(alternatePaths.en, Astro.site).href} />}
+
+  <!-- Page Metadata -->
+  <title data-default-seo-title={isHomePage ? "true" : undefined}>{meta.title}</title>
+  <meta name="title" content={meta.metaTitle} data-default-seo-title={isHomePage ? "true" : undefined} />
+  <meta name="description" content={meta.description} data-default-seo={isHomePage ? "true" : undefined} />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content={meta.type} />
+  <meta property="og:url" content={canonicalURL} />
+  <meta property="og:title" content={meta.metaTitle} data-default-seo-title={isHomePage ? "true" : undefined} />
+  <meta property="og:description" content={meta.description} data-default-seo={isHomePage ? "true" : undefined} />
+  <meta property="og:image" content={OGImage} data-default-seo-image={isHomePage ? "true" : undefined} />
+  <meta property="og:image:alt" content={meta.ogImageAlt} />
+
+  <!-- Twitter -->
+  <meta property="twitter:site" content={Astro.site} />
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content={canonicalURL} />
+  <meta property="twitter:title" content={meta.metaTitle} data-default-seo-title={isHomePage ? "true" : undefined} />
+  <meta property="twitter:description" content={meta.description} data-default-seo={isHomePage ? "true" : undefined} />
+  <meta property="twitter:image" content={OGImage} data-default-seo-image={isHomePage ? "true" : undefined} />
+  <meta property="twitter:image:alt" content={meta.ogImageAlt} />
+
+  {
+    isArticleMeta(meta) ? (
+      <>
+        <meta
+          property="article:published_time"
+          content={new Date(meta.publishedTime).toISOString()}
+        />
+        <meta
+          property="article:modified_time"
+          content={new Date(meta.lastModified).toISOString()}
+        />
+
+        {meta.authors.map((author) => (
+          <>
+            <meta property="author" content={author.name} />
+            <meta
+              property="article:author"
+              content={`${Astro.site}authors/${author.link}`}
+            />
+          </>
+        ))}
+      </>
+    ) : null
+  }
+
+  <ClientRouter />
+  <script type="application/ld+json" set:html={safeJson(organizationJsonLd)} />
+  <script type="application/ld+json" set:html={safeJson(websiteJsonLd)} />
+  {breadcrumbJsonLd && <script type="application/ld+json" set:html={safeJson(breadcrumbJsonLd)} />}
+  {jsonLd && <script type="application/ld+json" set:html={safeJson(jsonLd)} />}
+  <script define:vars={{ apiBase: import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001/api/v1" : "https://api.muthonews.com/api/v1") }}>
+    const cacheKey = "mutho-public-settings-cache";
+    async function applyPublicSettings() {
+      let value;
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+        if (cached && cached.expires > Date.now()) value = cached.value;
+        else {
+          const response = await fetch(`${apiBase}/public/settings`, { headers: { accept: "application/json" } });
+          if (!response.ok) return;
+          value = await response.json();
+          sessionStorage.setItem(cacheKey, JSON.stringify({ value, expires: Date.now() + 60_000 }));
+        }
+      } catch { return; }
+      const lang = location.pathname.startsWith("/bn/") ? "bn" : "en";
+      const title = lang === "bn" ? value.general.siteTitleBn : value.general.siteTitleEn;
+      const tagline = lang === "bn" ? value.general.siteTaglineBn : value.general.siteTaglineEn;
+      const favicon = value.general.favicon || value.branding.appleTouchIcon;
+      if (favicon) document.querySelector("[data-dynamic-favicon]")?.setAttribute("href", favicon);
+      const appleIcon = value.branding.appleTouchIcon;
+      if (appleIcon) document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", appleIcon);
+      document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", title);
+      document.querySelectorAll("[data-default-seo-title]").forEach((node) => {
+        if (node instanceof HTMLMetaElement) node.setAttribute("content", title);
+        else node.textContent = title;
+      });
+      document.querySelectorAll("[data-site-title]").forEach((node) => { node.textContent = title; });
+      document.querySelectorAll("[data-site-tagline]").forEach((node) => { node.textContent = tagline; });
+      const logo = value.branding.primaryLogo || value.general.siteLogo;
+      if (logo) document.querySelectorAll("[data-site-logo]").forEach((node) => { const image = document.createElement("img"); image.src = logo; image.alt = title; image.className = "h-9 max-w-40 object-contain"; node.replaceChildren(image); });
+      const contactEmail = document.querySelector("[data-site-contact-email]");
+      if (contactEmail && value.general.contactEmail) { contactEmail.textContent = value.general.contactEmail; contactEmail.setAttribute("href", `mailto:${value.general.contactEmail}`); contactEmail.closest("[data-site-contact-items]")?.removeAttribute("hidden"); }
+      const contactPhone = document.querySelector("[data-site-contact-phone]");
+      if (contactPhone && value.general.contactPhone) { contactPhone.textContent = value.general.contactPhone; contactPhone.setAttribute("href", `tel:${value.general.contactPhone}`); contactPhone.closest("[data-site-contact-items]")?.removeAttribute("hidden"); }
+      const address = document.querySelector("[data-site-contact-address]");
+      const localizedAddress = lang === "bn" ? value.general.officeAddressBn : value.general.officeAddressEn;
+      if (address && localizedAddress) { address.textContent = localizedAddress; address.closest("[data-site-contact-items]")?.removeAttribute("hidden"); }
+      document.querySelectorAll('meta[name="description"][data-default-seo], meta[property="og:description"][data-default-seo], meta[property="twitter:description"][data-default-seo]').forEach((node) => node.setAttribute("content", lang === "bn" ? value.seo.defaultMetaDescriptionBn : value.seo.defaultMetaDescriptionEn));
+      document.querySelectorAll("[data-default-seo-image]").forEach((node) => node.setAttribute("content", value.seo.defaultOpenGraphImage || value.seo.defaultTwitterCardImage || value.branding.defaultSocialShareImage || node.getAttribute("content")));
+    }
+    applyPublicSettings();
+    document.addEventListener("astro:page-load", applyPublicSettings);
+  </script>
+</head>

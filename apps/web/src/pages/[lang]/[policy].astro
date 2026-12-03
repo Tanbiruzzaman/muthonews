@@ -1,0 +1,21 @@
+---
+import { getEntry } from "astro:content";
+import ViewPage from "@/components/shared/viewPage.astro";
+import type { Language } from "@/lib/utils/localizedArticle";
+
+export function getStaticPaths() {
+  const policies = ["privacy", "terms", "cookie-policy"] as const;
+  return ["bn", "en"].flatMap((lang) =>
+    policies.map((policy) => ({ params: { lang, policy } })),
+  );
+}
+
+const policies = ["privacy", "terms", "cookie-policy"] as const;
+const lang = Astro.params.lang as Language;
+const policy = Astro.params.policy as (typeof policies)[number];
+const entry = await getEntry("views", policy);
+if (!entry) throw new Error(`Missing ${policy} page content`);
+const titleBn = { privacy: "গোপনীয়তা", terms: "ব্যবহারের শর্তাবলি", "cookie-policy": "কুকি নীতি" }[policy];
+---
+
+<ViewPage entry={entry} language={lang} titleBn={titleBn} />

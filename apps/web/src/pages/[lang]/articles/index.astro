@@ -1,0 +1,12 @@
+---
+import PublicPage from "@/layouts/public-page.astro";
+import { allPublicArticles } from "@/lib/public-api";
+export function getStaticPaths() { return ["en", "bn"].map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as "en" | "bn";
+const articles = await allPublicArticles(lang);
+---
+<PublicPage lang={lang} title={lang === "bn" ? "সকল সংবাদ" : "All Articles"} description={lang === "bn" ? "মুঠো নিউজের সব সংবাদ" : "All Mutho News articles"}>
+  <section class="container mx-auto max-w-5xl px-4 py-10"><h1 class="mb-6 text-3xl font-bold">{lang === "bn" ? "সকল সংবাদ" : "All Articles"}</h1>
+    <ul class="space-y-6">{articles.map((article) => <li class="border-b pb-5"><a href={`/${lang}/article/${article.slug}/`} class="text-2xl font-semibold">{article.title}</a>{article.summary && <p class="mt-2">{article.summary}</p>}</li>)}</ul>
+  </section>
+</PublicPage>

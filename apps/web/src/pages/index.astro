@@ -1,0 +1,15 @@
+---
+import BaseLayout from "@/layouts/base.astro";
+import { getEntry } from "astro:content";
+import HomepageBlocks from "@/components/shared/HomepageBlocks.astro";
+
+const entry = await getEntry("views", "home");
+
+if (!entry) {
+  return Astro.redirect("/404");
+}
+---
+
+<BaseLayout entry={entry}>
+  <HomepageBlocks language="en" />
+</BaseLayout>
