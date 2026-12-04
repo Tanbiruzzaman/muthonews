@@ -169,30 +169,13 @@ jobs:
           HOSTING_USER: ${{ secrets.HOSTING_USER }}
           SSH_PORT: ${{ secrets.HOSTING_SSH_PORT || '22' }}
           API_PATH: ${{ secrets.HOSTING_API_PATH }}
-          NODE_VERSION: ${{ secrets.HOSTING_NODE_VERSION }}
         run: |
           set -euo pipefail
           [[ "$API_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]
-          [[ "$NODE_VERSION" =~ ^[0-9]+$ ]]
           ssh -p "$SSH_PORT" "$HOSTING_USER@$HOSTING_HOST" \
-            "bash -s -- '$API_PATH' '$NODE_VERSION'" <<'REMOTE'
+            "bash -s -- '$API_PATH'" <<'REMOTE'
           set -euo pipefail
           API_PATH=$1
-          NODE_VERSION=$2
-          case "$API_PATH" in
-            "$HOME"/*) ;;
-            *) echo "API_PATH must be inside the Hosting.com account home directory" >&2; exit 1 ;;
-          esac
-          app_root=${API_PATH#"$HOME"/}
-          activate="$HOME/nodevenv/$app_root/$NODE_VERSION/bin/activate"
-          if [[ ! -f "$activate" ]]; then
-            echo "Node.js environment not found: $activate. Confirm HOSTING_NODE_VERSION matches the API Node.js Application version in cPanel." >&2
-            exit 1
-          fi
-          # cPanel/CloudLinux keeps Node out of the ordinary SSH PATH; activate
-          # the API application's configured Node.js environment explicitly.
-          source "$activate"
-          command -v node >/dev/null || { echo "Node.js activation did not add node to PATH" >&2; exit 1; }
           cd "$API_PATH"
           ./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma
           REMOTE
