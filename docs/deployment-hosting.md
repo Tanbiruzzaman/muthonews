@@ -138,13 +138,12 @@ obsolete release files manually only after confirming they are not persistent
 data.
 
 After upload, GitHub Actions changes to `API_PATH` over SSH and runs
-the API directory in a Bash login shell so the SSH command loads the same shell
-environment as an interactive login. It explicitly sets `NVM_DIR` to
-`$HOME/.nvm`, sources `nvm.sh`, runs `nvm use`, and verifies `node -v` before
-invoking `./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma`.
-If NVM cannot be initialized or cannot select a Node.js version, deployment
-stops with an error. The workflow also prints `PATH` and `command -v node` for
-diagnostics.
+the API directory after explicitly sourcing `$HOME/.bashrc`, where Hosting.com
+Enhance initializes NVM for interactive SSH. It verifies `command -v node` and
+prints `node -v` before invoking
+`./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma`.
+Deployment stops with a clear error if `.bashrc` cannot be sourced or Node.js is
+unavailable. The workflow also prints `PATH` for diagnostics.
 The production artifact includes the Prisma CLI, schema, and checked-in
 migrations, so the server does not install dependencies or generate a client.
 The migration command applies pending migrations and does nothing when the

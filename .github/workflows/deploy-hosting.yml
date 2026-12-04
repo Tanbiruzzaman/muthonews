@@ -176,21 +176,14 @@ jobs:
             "bash -l -s -- '$API_PATH'" <<'REMOTE'
           set -euo pipefail
           API_PATH=$1
-          export NVM_DIR="$HOME/.nvm"
-          if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
-            echo "NVM initialization failed: $NVM_DIR/nvm.sh was not found or is empty" >&2
+          if [[ ! -r "$HOME/.bashrc" ]]; then
+            echo "Shell initialization failed: $HOME/.bashrc is not readable" >&2
             exit 1
           fi
-          # shellcheck disable=SC1091
-          . "$NVM_DIR/nvm.sh" || { echo "NVM initialization failed while sourcing $NVM_DIR/nvm.sh" >&2; exit 1; }
-          if ! nvm use >/dev/null 2>&1; then
-            echo "NVM initialization failed: 'nvm use' could not select the default Node.js version" >&2
-            exit 1
-          fi
-          command -v node >/dev/null || { echo "NVM initialization failed: node is not available after 'nvm use'" >&2; exit 1; }
-          node -v
+          . "$HOME/.bashrc" || { echo "Shell initialization failed while sourcing $HOME/.bashrc" >&2; exit 1; }
           cd "$API_PATH"
           printf 'PATH=%s\n' "$PATH"
-          command -v node || true
+          command -v node || { echo "Node.js is unavailable after sourcing $HOME/.bashrc" >&2; exit 1; }
+          node -v || { echo "Node.js version check failed after sourcing $HOME/.bashrc" >&2; exit 1; }
           ./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma
           REMOTE
