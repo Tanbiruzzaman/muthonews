@@ -176,14 +176,21 @@ jobs:
             "bash -l -s -- '$API_PATH'" <<'REMOTE'
           set -euo pipefail
           API_PATH=$1
-          if [[ ! -r "$HOME/.bashrc" ]]; then
-            echo "Shell initialization failed: $HOME/.bashrc is not readable" >&2
+          shopt -s nullglob
+          node_bins=("$HOME"/.nvm/versions/node/*/bin)
+          if (( ${#node_bins[@]} == 0 )); then
+            echo "Node.js not found under $HOME/.nvm/versions/node/*/bin" >&2
             exit 1
           fi
-          . "$HOME/.bashrc" || { echo "Shell initialization failed while sourcing $HOME/.bashrc" >&2; exit 1; }
+          node_bin="${node_bins[-1]}"
+          if [[ ! -x "$node_bin/node" ]]; then
+            echo "Node.js binary is not executable: $node_bin/node" >&2
+            exit 1
+          fi
+          export PATH="$node_bin:$PATH"
           cd "$API_PATH"
           printf 'PATH=%s\n' "$PATH"
-          command -v node || { echo "Node.js is unavailable after sourcing $HOME/.bashrc" >&2; exit 1; }
-          node -v || { echo "Node.js version check failed after sourcing $HOME/.bashrc" >&2; exit 1; }
+          command -v node || { echo "Node.js is unavailable after adding $node_bin to PATH" >&2; exit 1; }
+          node -v || { echo "Node.js version check failed for $node_bin/node" >&2; exit 1; }
           ./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma
           REMOTE
