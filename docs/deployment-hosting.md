@@ -138,14 +138,15 @@ obsolete release files manually only after confirming they are not persistent
 data.
 
 After upload, GitHub Actions changes to `API_PATH` over SSH and runs
-`./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma`
-directly. Hosting.com Enhance loads NVM for SSH sessions, so `node` is already
-available and no activation script or Node.js version secret is required. The
-production artifact includes the Prisma CLI, schema, and checked-in migrations,
-so the server does not install dependencies or generate a client. The migration
-command applies pending migrations and does nothing when the database is
-current. Commit each schema change and migration under `apps/api/prisma`; never
-run `prisma migrate reset` against production.
+the API directory in a Bash login shell so the SSH command loads the same shell
+environment as an interactive login, including NVM. The workflow prints `PATH`,
+the result of `command -v node`, and `node -v` before invoking
+`./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma`.
+The production artifact includes the Prisma CLI, schema, and checked-in
+migrations, so the server does not install dependencies or generate a client.
+The migration command applies pending migrations and does nothing when the
+database is current. Commit each schema change and migration under
+`apps/api/prisma`; never run `prisma migrate reset` against production.
 
 ## First deployment
 

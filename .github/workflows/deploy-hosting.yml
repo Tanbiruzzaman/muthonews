@@ -173,9 +173,12 @@ jobs:
           set -euo pipefail
           [[ "$API_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]
           ssh -p "$SSH_PORT" "$HOSTING_USER@$HOSTING_HOST" \
-            "bash -s -- '$API_PATH'" <<'REMOTE'
+            "bash -l -s -- '$API_PATH'" <<'REMOTE'
           set -euo pipefail
           API_PATH=$1
           cd "$API_PATH"
+          printf 'PATH=%s\n' "$PATH"
+          command -v node || true
+          node -v
           ./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma
           REMOTE
