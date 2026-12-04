@@ -129,8 +129,9 @@ is `apps/web/dist/`, and its contents are uploaded to the root named by
 
 Deployments are additive: `rsync` transfers changed or new files without
 `--delete`, so unrelated existing files are left in place. The workflow
-excludes `.env`, `uploads/`, `media/`, and `data/` from transfers at every
-destination. The API package contains no repository uploads; configure
+excludes only root-level `.env`, `uploads/`, `media/`, and `data/` from transfers
+at each destination, preserving nested package data such as dependency files.
+The API package contains no repository uploads; configure
 `MUTHO_MEDIA_STORAGE_PATH` to point to persistent storage outside the deployed
 package. PostgreSQL retains articles, authors, users, and other records. Keep
 any other persistent data outside generated package paths. Review and remove
