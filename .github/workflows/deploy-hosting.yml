@@ -113,6 +113,7 @@ jobs:
           rm -rf .deploy/newsroom/src .deploy/newsroom/public
           mkdir -p .deploy/api/prisma .deploy/newsroom/dist
           cp -a apps/api/dist/. .deploy/api/dist/
+          cp apps/api/start.js .deploy/api/start.js
           cp -a apps/api/prisma/schema.prisma apps/api/prisma/migrations .deploy/api/prisma/
           cp -a apps/newsroom/dist/. .deploy/newsroom/dist/
           cp apps/newsroom/server.js .deploy/newsroom/server.js
@@ -121,6 +122,7 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > .deploy/newsroom/BUILD_ID
           printf '%s\n' "$GITHUB_SHA" > .deploy/web/BUILD_ID
           test -f .deploy/api/dist/server.js
+          test -f .deploy/api/start.js
           test -d .deploy/api/node_modules/.pnpm
           test -x .deploy/api/node_modules/.bin/prisma
           fast_check_data=$(find .deploy/api/node_modules/.pnpm -type f -path '*/fast-check/lib/arbitrary/_internals/data/GraphemeRanges.js' -print -quit)
@@ -168,35 +170,3 @@ jobs:
           rsync -az --omit-dir-times -e "ssh -p $SSH_PORT" \
             --exclude='/.env' --exclude='/uploads/' --exclude='/media/' --exclude='/data/' \
             .deploy/web/ "$HOSTING_USER@$HOSTING_HOST:$WEB_PATH/"
-
-      - name: Apply database migrations
-        env:
-          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
-          HOSTING_USER: ${{ secrets.HOSTING_USER }}
-          SSH_PORT: ${{ secrets.HOSTING_SSH_PORT || '22' }}
-          API_PATH: ${{ secrets.HOSTING_API_PATH }}
-        run: |
-          set -euo pipefail
-          [[ "$API_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]
-          ssh -p "$SSH_PORT" "$HOSTING_USER@$HOSTING_HOST" \
-            "bash -l -s -- '$API_PATH'" <<'REMOTE'
-          set -euo pipefail
-          API_PATH=$1
-          shopt -s nullglob
-          node_bins=("$HOME"/.nvm/versions/node/*/bin)
-          if (( ${#node_bins[@]} == 0 )); then
-            echo "Node.js not found under $HOME/.nvm/versions/node/*/bin" >&2
-            exit 1
-          fi
-          node_bin="${node_bins[-1]}"
-          if [[ ! -x "$node_bin/node" ]]; then
-            echo "Node.js binary is not executable: $node_bin/node" >&2
-            exit 1
-          fi
-          export PATH="$node_bin:$PATH"
-          cd "$API_PATH"
-          printf 'PATH=%s\n' "$PATH"
-          command -v node || { echo "Node.js is unavailable after adding $node_bin to PATH" >&2; exit 1; }
-          node -v || { echo "Node.js version check failed for $node_bin/node" >&2; exit 1; }
-          ./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma
-          REMOTE

@@ -3,14 +3,14 @@
 The workflow at `.github/workflows/deploy-hosting.yml` builds on pushes to
 `main` and on manual dispatch. GitHub Actions installs dependencies, generates
 the Prisma client, builds the API, Newsroom, and Web, and packages the
-production artifacts. It creates missing destination directories, uploads
-files over SSH with `rsync`, then activates the API Node.js environment and
-runs `prisma migrate deploy` from the API directory. It does not install
-software or start, restart, or reload apps on
+production artifacts. It creates missing destination directories and uploads
+files over SSH with `rsync`. It does not install software or restart apps on
 the server. After each successful workflow run, restart the API and Newsroom
 using the Hosting.com Node.js Application controls as described under
 [Restart procedure](#restart-procedure). This panel action is required for
-the deployed Node.js processes to load the uploaded files.
+the deployed Node.js processes to load the uploaded files. The API startup file
+runs Prisma migrations with the API application's production environment before
+starting the server.
 
 ## Hosting.com setup
 
@@ -26,12 +26,12 @@ same absolute path as the corresponding GitHub Actions path below.
 | URL | `https://api.muthonews.com/` | `https://newsroom.muthonews.com/` | `https://muthonews.com/` |
 | Hosting target | Node.js Application | Node.js Application | Static document root (not a Node.js Application) |
 | Application root / upload destination | Exact `HOSTING_API_PATH`, e.g. `/home/ACCOUNT/apps/muthonews-api` | Exact `HOSTING_NEWSROOM_PATH`, e.g. `/home/ACCOUNT/apps/muthonews-newsroom` | Exact `HOSTING_WEB_PATH`, e.g. `/home/ACCOUNT/public_html` |
-| Startup file | `dist/server.js` | `server.js` | None; static files are served by the web server |
+| Startup file | `start.js` | `server.js` | None; static files are served by the web server |
 | Uploaded build output | `apps/api/dist/` copied to `<HOSTING_API_PATH>/dist/` | `apps/newsroom/dist/` copied to `<HOSTING_NEWSROOM_PATH>/dist/` | Contents of `apps/web/dist/` copied directly into `<HOSTING_WEB_PATH>/` |
 | Mode / runtime | Production, Node.js 24 or newest available | Production, Node.js 24 or newest available | Static hosting |
 
 If the panel asks for an entry/startup file, enter the path shown in the table.
-If it asks for a command instead, use `node dist/server.js` for the API and
+If it asks for a command instead, use `node start.js` for the API and
 `node server.js` for the Newsroom, with the matching application root as the
 working directory.
 
@@ -44,9 +44,11 @@ the platform's `PORT` when provided (otherwise its application default).
 ### Environment variables
 
 Set these in the Node.js Application settings or in a server-side API `.env`
-file. Keep the API `.env` outside any repository checkout and never upload it
-from GitHub Actions. Application settings are recommended so Hosting.com
-passes them to the app process.
+file. Keep the API `.env` in the API application root and never upload it from
+GitHub Actions. The startup file loads that file before running migrations and
+starting the API. Hosting.com Application settings are also passed to the API
+process and are inherited by the migration command, so database credentials do
+not need to be duplicated in GitHub Actions.
 
 **API (`api.muthonews.com`):**
 
@@ -138,18 +140,16 @@ any other persistent data outside generated package paths. Review and remove
 obsolete release files manually only after confirming they are not persistent
 data.
 
-After upload, GitHub Actions changes to `API_PATH` over SSH and runs
-the API directory. The remote script discovers the installed Node.js binary
-directory under `$HOME/.nvm/versions/node/*/bin`, prepends it to `PATH`, and
-verifies `command -v node` and `node -v` before invoking
-`./node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma`.
-Deployment stops with a clear error if no installed Node.js binary is found.
-The workflow also prints `PATH` for diagnostics.
-The production artifact includes the Prisma CLI, schema, and checked-in
-migrations, so the server does not install dependencies or generate a client.
-The migration command applies pending migrations and does nothing when the
-database is current. Commit each schema change and migration under
-`apps/api/prisma`; never run `prisma migrate reset` against production.
+The production API startup file loads the API-root `.env` when present, then
+runs Prisma's `migrate deploy` using the same environment provided to the
+Hosting.com Node.js Application. It starts the API only after migrations
+succeed, so application variables such as `DATABASE_URL` are available without
+duplicating them in SSH or GitHub Actions configuration. The production
+artifact includes the Prisma CLI, schema, and checked-in migrations, so the
+server does not install dependencies or generate a client. The migration
+command applies pending migrations and does nothing when the database is
+current. Commit each schema change and migration under `apps/api/prisma`; never
+run `prisma migrate reset` against production.
 
 ## First deployment
 
@@ -158,6 +158,6 @@ Node.js Applications and their environment variables, and set up the SSH
 secrets and Actions variables above. Then push to `main` or run **Actions →
 Deploy to Hosting.com → Run workflow**. The workflow serializes production
 deployments so concurrent runs cannot upload over each other. Once the run
-succeeds, restart both applications from the Hosting.com Node.js Applications
-page and verify the public site, `https://api.muthonews.com/api/v1/health`, and
-Newsroom login.
+succeeds, restart the API first so it applies migrations using its production
+environment, then restart Newsroom. Verify the public site,
+`https://api.muthonews.com/api/v1/health`, and Newsroom login.
